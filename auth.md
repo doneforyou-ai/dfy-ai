@@ -11,4 +11,4 @@ Use a dedicated test key in a server-side secret manager. Send it as a Bearer to
 
 Use a separate key for each integration. Start with read-only access. On `KEY_SCOPE`, confirm the operation and select the matching scope. On `READ_ONLY_KEY`, stop until the account owner explicitly authorizes that write. Never use a more powerful key to work around an unexpected error.
 
-MCP supports a blog-only key or a general unscoped key. Use REST for clips and media. Confirm actual tool names with authenticated discovery. Availability can differ by environment.
+Hosted MCP supports a blog-only key or a general unscoped key. Use REST for media. For clips use REST or the [private test adapter](examples/mcp.md). Confirm actual tool names with authenticated discovery. Availability can differ by environment.

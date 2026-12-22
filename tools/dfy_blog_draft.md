@@ -23,6 +23,6 @@ Requires write permission. Confirm intent and any spending before you proceed.
 
 Check that `published` is false. Inspect each section against the numbered source notes. If the request times out, keep the original input and request ID. Resolve billing uncertainty before retrying.
 
-See the [runnable example](../README.md).
+Run `node blog.mjs` from the export root. Review the [example and confirmation steps](../README.md) before approving a draft.
 
 See [authentication](../auth.md), [the schema](../openapi.json) and [error recovery](../errors.md).

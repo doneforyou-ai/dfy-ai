@@ -54,7 +54,7 @@ The media routes ([auth.md](auth.md), `media` scope) add these codes.
 | Code | Recovery |
 |---|---|
 | `PRICE_NOT_SET` | Staff have not enabled an action. Stop and request configuration. |
-| `PRICE_CHANGED` | Fetch a fresh estimate and get approval again. Use a new request ID. |
+| `PRICE_CHANGED` | Only after confirmed rejection of the original request, fetch a fresh estimate and get approval again before using a new ID. |
 | `INVALID_INPUT` | Check the field limits and remove unrecognized fields. |
 | `INSUFFICIENT_AU` | Compare the accepted quote with `availableAu` from `GET /credits` using a separate clips key for the same account. This balance already excludes holds. If it falls short, wait for pending work or ask the account owner to review credits. Never submit a second request while settlement is uncertain. |
 | `REQUEST_CONFLICT` | This ID belongs to another brief. Retrieve the original request. |
@@ -70,3 +70,20 @@ The media routes ([auth.md](auth.md), `media` scope) add these codes.
 | `UPLOAD_LIMIT` | Too many open uploads. Wait for them to be processed. Unused ones are removed after 24 hours. |
 | `PROVIDER_ERROR` | Check whether the host explicitly refused the upload. Otherwise, including a timeout or lost response, a slot may still be open. Do not retry automatically. Confirm cleanup with support first. |
 | `NOT_CONFIGURED` | Clipping uploads are off on the server right now. Retry later. |
+
+## Diagnose a blocked blog or clips request
+
+1. Confirm the test account and environment with the key owner in **Settings, API Keys**. Use `blog` for both blog calls and `clips` for estimates, credits, reservations and batch reads. Only draft and source creation need write permission. For `INVALID_INPUT` compare the field names, units and limits with [OpenAPI](openapi.json). Use whole seconds rounded up, a byte count and a single-line title for a source.
+2. Read the current estimate. A draft needs `quotedAu`. A source checks the minimum one-clip estimate for its duration. A larger planned batch has its own `totalAu`. A null or unavailable price means stop and ask the service operator to enable the missing action. Never substitute zero.
+3. For a refused reservation, the REST error gives `neededAu`, `availableAu` and `shortfallAu`. The refusal places no hold. For a draft, compare its quote with a fresh `GET /credits` on the same account using a separate `clips` key. The client library returns the code without the raw error body. Use the same balance check when details are missing.
+4. Available credits already exclude active holds. These endpoints do not report the total currently held. Do not subtract holds twice or infer them from the shortfall. Ask the account owner or support to check outstanding reservations in the billing ledger using the original request ID. Never send a key, brief, video or upload link to support. Resolve uncertain billing before retrying.
+
+## Local adapter and client errors
+
+| Code | Recovery |
+|---|---|
+| `CONFIG`, `TOOL_UNAVAILABLE` | Check the trusted test origin, installed adapter and key binding. Run tools/list. If a write is absent, stop. |
+| `INPUT`, `INVALID_INPUT` | Match the operation schema exactly. Use an ID from the same account as one path segment. |
+| `DRAFT_PREFLIGHT` | The local quote differs. No draft was sent on this attempt. If a previous result is uncertain, preserve the original request ID, key and full input including the original quote. Reconcile with support or submit that identical approved request directly over REST to recover a completed result. Never change IDs to recover. |
+| `APPROVAL_REQUIRED` | Stop and have the authorized operator review this exact action, input and fresh estimate. |
+| `NETWORK`, `REQUEST_FAILED`, `INVALID_RESPONSE`, or an unknown HTTP code | Check service status and the original receipt or upload slot. A response failure can follow a successful write. Reconcile first. |
