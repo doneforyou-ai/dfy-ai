@@ -1,0 +1,24 @@
+{
+  "name": "dfy-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Client library for the DFY AI API.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.mjs",
+  "types": "index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./index.d.mts",
+      "default": "./index.mjs"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.mts",
+    "README.md"
+  ]
+}

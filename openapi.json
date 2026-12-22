@@ -1,0 +1,3392 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DFY AI API",
+    "version": "1.0.0",
+    "description": "DFY AI reference for synthetic test data. Consult discovery for availability."
+  },
+  "servers": [
+    {
+      "url": "/api/external/v1",
+      "description": "Relative to your approved test origin"
+    }
+  ],
+  "security": [
+    {
+      "bearerKey": []
+    }
+  ],
+  "paths": {
+    "/tool-spec": {
+      "get": {
+        "operationId": "getToolSpec",
+        "summary": "Machine-readable list of every tool (no key needed)",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/chat": {
+      "post": {
+        "operationId": "dfy_chat",
+        "summary": "Ask a question about activity in your account.",
+        "description": "Ask a question about activity in your account.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "description": "The message to send to DFY AI.",
+                    "maxLength": 4000,
+                    "minLength": 1
+                  },
+                  "recentMessages": {
+                    "type": "array",
+                    "description": "Optional prior conversation context (last 10 messages)",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "user",
+                            "assistant"
+                          ]
+                        },
+                        "content": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "maxItems": 10
+                  },
+                  "context": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "description": "Optional background for this request. Limit 2000 characters."
+                  }
+                },
+                "required": [
+                  "message"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response": {
+                      "type": "string"
+                    },
+                    "intentType": {
+                      "type": "string"
+                    },
+                    "requestMode": {
+                      "type": "string"
+                    },
+                    "handoffCards": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "dataSourcesQueried": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "platformContext": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/analytics": {
+      "get": {
+        "operationId": "dfy_get_analytics",
+        "summary": "Get a business analytics overview: AU credit balance, published article and social post counts, active workflow count, and workflow runs in the last 30 days.",
+        "description": "Get a business analytics overview: AU credit balance, published article and social post counts, active workflow count, and workflow runs in the last 30 days.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "credits": {
+                      "type": "object",
+                      "properties": {
+                        "currentBalance": {
+                          "type": "number"
+                        },
+                        "monthlyAllocated": {
+                          "type": "number"
+                        },
+                        "monthlyUsed": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "content": {
+                      "type": "object",
+                      "properties": {
+                        "publishedArticles": {
+                          "type": "integer"
+                        },
+                        "publishedSocialPosts": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "workflows": {
+                      "type": "object",
+                      "properties": {
+                        "activeCount": {
+                          "type": "integer"
+                        },
+                        "runsLast30Days": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "leads": {
+                      "type": "object",
+                      "properties": {
+                        "totalContacts": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/crm/contacts": {
+      "get": {
+        "operationId": "dfy_list_crm_contacts",
+        "summary": "List or search CRM contacts (leads) for this organization",
+        "description": "List or search CRM contacts (leads) for this organization. Returns paginated contact records with name, email, company, lifecycle stage, tags, and last activity date. Use to look up leads, check pipeline status, or find a specific contact.",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Search term matched against email, first name, last name, or company domain (case-insensitive)"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "lead",
+                "prospect",
+                "opportunity",
+                "customer",
+                "churned",
+                "other"
+              ],
+              "description": "Filter by lifecycle stage"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Number of contacts to return (1–100, default 20)",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Pagination offset (0–100,000, default 0)",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "contacts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "lastName": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "phone": {
+                            "type": "string"
+                          },
+                          "jobTitle": {
+                            "type": "string"
+                          },
+                          "companyDomain": {
+                            "type": "string"
+                          },
+                          "lifecycleStage": {
+                            "type": "string"
+                          },
+                          "source": {
+                            "type": "string"
+                          },
+                          "lastActivityAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "tags": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "dfy_create_contact",
+        "summary": "Create a new CRM contact or update an existing one matched by email",
+        "description": "Create a new CRM contact or update an existing one matched by email. Useful for adding leads discovered externally, enriching existing contact records, or syncing data from other systems. If a contact with the same email already exists, only the provided fields are updated (others are preserved). Returns the contact record and a 'created' flag indicating whether the record was newly inserted.",
+        "x-dfy-write": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "description": "Email address, used as the unique identifier for upsert matching",
+                    "format": "email"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Full name convenience field, split into firstName/lastName on first space. Only used when neither firstName nor lastName is explicitly provided."
+                  },
+                  "firstName": {
+                    "type": "string",
+                    "description": "Contact's first name. Takes precedence over the 'name' field."
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "description": "Contact's last name"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "description": "Phone number"
+                  },
+                  "company": {
+                    "type": "string",
+                    "description": "Company name or domain"
+                  },
+                  "companyDomain": {
+                    "type": "string",
+                    "description": "Company domain"
+                  },
+                  "jobTitle": {
+                    "type": "string",
+                    "description": "Job title or role"
+                  },
+                  "lifecycleStage": {
+                    "type": "string",
+                    "enum": [
+                      "lead",
+                      "prospect",
+                      "opportunity",
+                      "customer",
+                      "churned",
+                      "other"
+                    ],
+                    "description": "Lifecycle stage, defaults to 'lead' on create"
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Source attribution (e.g. 'linkedin', 'referral'). Defaults to 'external_api'."
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Up to 20 tags to label this contact",
+                    "maxItems": 20
+                  },
+                  "notes": {
+                    "type": "string",
+                    "description": "Free-form notes about this contact (max 2000 chars)",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "contact": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "firstName": {
+                          "type": "string"
+                        },
+                        "lastName": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "phone": {
+                          "type": "string"
+                        },
+                        "jobTitle": {
+                          "type": "string"
+                        },
+                        "companyDomain": {
+                          "type": "string"
+                        },
+                        "lifecycleStage": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "lastActivityAt": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "created": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "contact": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "firstName": {
+                          "type": "string"
+                        },
+                        "lastName": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "phone": {
+                          "type": "string"
+                        },
+                        "jobTitle": {
+                          "type": "string"
+                        },
+                        "companyDomain": {
+                          "type": "string"
+                        },
+                        "lifecycleStage": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "lastActivityAt": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "created": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/automations": {
+      "get": {
+        "operationId": "dfy_list_automations",
+        "summary": "List your active automations and their status.",
+        "description": "List your active automations and their status.",
+        "parameters": [
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "Set to 'true' to include inactive automation configs (default: 'false', active only)",
+              "default": "false"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "automations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "lastRunAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/content": {
+      "get": {
+        "operationId": "dfy_get_content",
+        "summary": "Retrieve recent articles and completed posts for your account.",
+        "description": "Retrieve recent articles and completed posts for your account.",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "article",
+                "social",
+                "all"
+              ],
+              "description": "Filter by content type: 'article' for SEO/blog articles, 'social' for social media posts, 'all' for both (default)",
+              "default": "all"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Number of items to return (1–50, default 20)",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "keyword": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "sourceWorkflow": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "imageUrl": {
+                            "type": "string"
+                          },
+                          "publishedAt": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/webhooks": {
+      "post": {
+        "operationId": "dfy_create_webhook",
+        "summary": "Register a destination for approved events",
+        "description": "Register a destination for approved events. Blog completion requires a separately approved destination. Verify the signature on every delivery.",
+        "x-dfy-write": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "HTTPS URL that will receive POST requests for the subscribed events",
+                    "format": "uri",
+                    "maxLength": 2000
+                  },
+                  "events": {
+                    "type": "array",
+                    "description": "List of event types to subscribe to",
+                    "items": {
+                      "$ref": "#/components/schemas/WebhookEvent"
+                    },
+                    "minItems": 1,
+                    "maxItems": 10
+                  },
+                  "auThreshold": {
+                    "type": "integer",
+                    "description": "Required when subscribing to 'au.balance.low'. The event fires when total AU balance (regular + promo) drops to or below this value.",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "url",
+                  "events"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "webhook": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "secretPrefix": {
+                          "type": "string"
+                        },
+                        "events": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/WebhookEvent"
+                          }
+                        },
+                        "auThreshold": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "isActive": {
+                          "type": "boolean"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    },
+                    "signingSecret": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "operationId": "dfy_list_webhooks",
+        "summary": "List all registered webhook endpoints for this organization, including their subscribed event types and active status",
+        "description": "List all registered webhook endpoints for this organization, including their subscribed event types and active status. The signing secret is never returned; only the first 12 characters (secretPrefix) are shown for identification.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "webhooks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          "secretPrefix": {
+                            "type": "string"
+                          },
+                          "events": {
+                            "type": "array",
+                            "items": {
+                              "$ref": "#/components/schemas/WebhookEvent"
+                            }
+                          },
+                          "auThreshold": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/webhooks/{id}": {
+      "delete": {
+        "operationId": "dfy_revoke_webhook",
+        "summary": "Stop event delivery to a registered webhook.",
+        "description": "Stop event delivery to a registered webhook.",
+        "x-dfy-write": true,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The webhook ID returned by dfy_create_webhook or dfy_list_webhooks"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "revoked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media": {
+      "get": {
+        "operationId": "dfy_media_catalog",
+        "summary": "List media capabilities and the remaining allowance.",
+        "description": "List media capabilities and the remaining allowance.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "voices": {
+                      "description": "Stock voices"
+                    },
+                    "credits": {
+                      "description": "Credits per unit of each media action"
+                    },
+                    "spendCap": {
+                      "description": "{ capCredits, spentCredits, remainingCredits, monthStart }"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/voiceover/estimate": {
+      "post": {
+        "operationId": "dfy_media_estimate_voiceover",
+        "summary": "Free",
+        "description": "Free. How many credits a voiceover of this text takes. Nothing is made or charged.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "voice": {
+                    "type": "string",
+                    "description": "A stock voice name or ID from GET /media."
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "characters": {
+                      "description": "Length of the text"
+                    },
+                    "credits": {
+                      "description": "Credits the call will take (estimate) or took"
+                    },
+                    "lines": {
+                      "description": "Array of { action, units, creditsEach }: how the credits add up"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/voiceover": {
+      "post": {
+        "operationId": "dfy_media_voiceover",
+        "summary": "Reads the text in a stock voice and returns a link to the MP3",
+        "description": "Reads the text in a stock voice and returns a link to the MP3. Takes credits (see the estimate), within this key's monthly cap.",
+        "x-dfy-write": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "Up to 5,000 characters"
+                  },
+                  "voice": {
+                    "type": "string",
+                    "description": "A stock voice name or ID from GET /media."
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fileId": {
+                      "description": "Id of the file; GET /media/files/{fileId} gives a fresh link"
+                    },
+                    "url": {
+                      "description": "Signed link to the file, good for an hour"
+                    },
+                    "contentType": {
+                      "description": "audio/mpeg or video/mp4"
+                    },
+                    "expiresAt": {
+                      "description": "When the link stops working (ISO 8601)"
+                    },
+                    "credits": {
+                      "description": "Credits taken"
+                    },
+                    "characters": {
+                      "description": "Length of the text read"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/music/estimate": {
+      "post": {
+        "operationId": "dfy_media_estimate_music",
+        "summary": "Free",
+        "description": "Free. How many credits a music bed of this length takes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mood": {
+                    "type": "string"
+                  },
+                  "seconds": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "mood",
+                  "seconds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "seconds": {
+                      "description": "Length asked for"
+                    },
+                    "credits": {
+                      "description": "Credits the call will take (estimate) or took"
+                    },
+                    "lines": {
+                      "description": "Array of { action, units, creditsEach }: how the credits add up"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/music": {
+      "post": {
+        "operationId": "dfy_media_music",
+        "summary": "Makes an instrumental music bed (no vocals) that ends cleanly at the length asked for, and returns a link to the MP3.",
+        "description": "Makes an instrumental music bed (no vocals) that ends cleanly at the length asked for, and returns a link to the MP3.",
+        "x-dfy-write": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mood": {
+                    "type": "string",
+                    "description": "The music in words, e.g. calm piano with a gentle pulse"
+                  },
+                  "seconds": {
+                    "type": "integer",
+                    "description": "10 to 120"
+                  }
+                },
+                "required": [
+                  "mood",
+                  "seconds"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fileId": {
+                      "description": "Id of the file; GET /media/files/{fileId} gives a fresh link"
+                    },
+                    "url": {
+                      "description": "Signed link to the file, good for an hour"
+                    },
+                    "contentType": {
+                      "description": "audio/mpeg or video/mp4"
+                    },
+                    "expiresAt": {
+                      "description": "When the link stops working (ISO 8601)"
+                    },
+                    "credits": {
+                      "description": "Credits taken"
+                    },
+                    "seconds": {
+                      "description": "Length of the bed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/uploads": {
+      "post": {
+        "operationId": "dfy_media_upload",
+        "summary": "Stores your own finished MP4 (up to 60 seconds) for a dub",
+        "description": "Stores your own finished MP4 (up to 60 seconds) for a dub. Send the file itself as the body with Content-Type: video/mp4. Free. Read-only keys cannot upload.",
+        "x-dfy-write": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "video/mp4": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uploadId": {
+                      "description": "Use it in dfy_media_dub"
+                    },
+                    "seconds": {
+                      "description": "Length"
+                    },
+                    "width": {
+                      "description": "Frame width"
+                    },
+                    "height": {
+                      "description": "Frame height"
+                    },
+                    "hasAudio": {
+                      "description": "Whether it has a sound track"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/dub/estimate": {
+      "post": {
+        "operationId": "dfy_media_estimate_dub",
+        "summary": "Free",
+        "description": "Free. How many credits it takes to voice and caption an upload with this script. Refuses a script too long for the video.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "uploadId": {
+                    "type": "string"
+                  },
+                  "script": {
+                    "type": "string"
+                  },
+                  "musicMood": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "uploadId",
+                  "script"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "seconds": {
+                      "description": "Length of the upload"
+                    },
+                    "characters": {
+                      "description": "Length of the script"
+                    },
+                    "credits": {
+                      "description": "Credits the call will take (estimate) or took"
+                    },
+                    "lines": {
+                      "description": "Array of { action, units, creditsEach }: how the credits add up"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/dub": {
+      "post": {
+        "operationId": "dfy_media_dub",
+        "summary": "Gives your uploaded video a stock-voice voiceover and burned-in captions timed to the voice, with an optional music bed",
+        "description": "Gives your uploaded video a stock-voice voiceover and burned-in captions timed to the voice, with an optional music bed. Its own sound is dropped unless keepOriginalAudio is true.",
+        "x-dfy-write": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "uploadId": {
+                    "type": "string"
+                  },
+                  "script": {
+                    "type": "string",
+                    "description": "What the voice says. About 2.8 words a second at most."
+                  },
+                  "voice": {
+                    "type": "string",
+                    "description": "A stock voice name or ID from GET /media."
+                  },
+                  "musicMood": {
+                    "type": "string",
+                    "description": "Leave out for no music"
+                  },
+                  "captions": {
+                    "type": "boolean",
+                    "description": "Default true"
+                  },
+                  "captionPosition": {
+                    "type": "string",
+                    "enum": [
+                      "bottom",
+                      "middle",
+                      "top"
+                    ]
+                  },
+                  "font": {
+                    "type": "string",
+                    "enum": [
+                      "sans",
+                      "serif",
+                      "mono"
+                    ]
+                  },
+                  "keepOriginalAudio": {
+                    "type": "boolean",
+                    "description": "Default false"
+                  }
+                },
+                "required": [
+                  "uploadId",
+                  "script"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fileId": {
+                      "description": "Id of the file; GET /media/files/{fileId} gives a fresh link"
+                    },
+                    "url": {
+                      "description": "Signed link to the file, good for an hour"
+                    },
+                    "contentType": {
+                      "description": "audio/mpeg or video/mp4"
+                    },
+                    "expiresAt": {
+                      "description": "When the link stops working (ISO 8601)"
+                    },
+                    "credits": {
+                      "description": "Credits taken"
+                    },
+                    "seconds": {
+                      "description": "Length of the finished video"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/files/{fileId}": {
+      "get": {
+        "operationId": "dfy_media_file",
+        "summary": "A fresh link (good for an hour) to a voiceover, music bed or dub this account made.",
+        "description": "A fresh link (good for an hour) to a voiceover, music bed or dub this account made.",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fileId": {
+                      "description": "The file"
+                    },
+                    "url": {
+                      "description": "Signed link"
+                    },
+                    "expiresAt": {
+                      "description": "When the link stops working"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/video/estimate": {
+      "post": {
+        "operationId": "dfy_media_estimate_video",
+        "summary": "Free",
+        "description": "Free. How many credits a video render takes, from length, resolution and ratios, before you write a brief.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "length": {
+                    "type": "integer",
+                    "enum": [
+                      6,
+                      15,
+                      30,
+                      60
+                    ],
+                    "description": "Seconds. 6 is a bumper: one shot and the end card."
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "enum": [
+                      "720p",
+                      "1080p"
+                    ]
+                  },
+                  "aspectRatios": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "9:16",
+                        "1:1",
+                        "16:9",
+                        "4:5"
+                      ]
+                    },
+                    "description": "One render per ratio, each charged. 4:5 is the feed ratio."
+                  }
+                },
+                "required": [
+                  "length",
+                  "resolution",
+                  "aspectRatios"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "credits": {
+                      "description": "Credits the call will take (estimate) or took"
+                    },
+                    "lines": {
+                      "description": "Array of { action, units, creditsEach }: how the credits add up"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/video/jobs": {
+      "post": {
+        "operationId": "dfy_media_create_video_job",
+        "summary": "Prepare a video script and shot list from a text brief.",
+        "description": "Prepare a video script and shot list from a text brief.",
+        "x-dfy-write": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "brief": {
+                    "type": "object",
+                    "description": "What the ad sells: name, one_liner, promise and cta (required), plus audience, problem, proof_points[], offer_lines[], url, tone, banned_words[]. Text only: no links to images or video."
+                  },
+                  "length": {
+                    "type": "integer",
+                    "enum": [
+                      6,
+                      15,
+                      30,
+                      60
+                    ],
+                    "description": "Seconds. 6 is a bumper: one shot and the end card."
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "enum": [
+                      "720p",
+                      "1080p"
+                    ]
+                  },
+                  "aspectRatios": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "9:16",
+                        "1:1",
+                        "16:9",
+                        "4:5"
+                      ]
+                    },
+                    "description": "One render per ratio, each charged. 4:5 is the feed ratio."
+                  },
+                  "audio": {
+                    "type": "string",
+                    "enum": [
+                      "voice_and_music",
+                      "voice_only",
+                      "music_only",
+                      "silent"
+                    ],
+                    "description": "Default voice_and_music. silent has no voice and no music; every word goes on screen."
+                  },
+                  "voiceId": {
+                    "type": "string",
+                    "description": "A stock voice id (GET /media). Needed unless audio is music_only or silent."
+                  },
+                  "musicMood": {
+                    "type": "string",
+                    "description": "The music in words. Needed unless audio is voice_only or silent."
+                  },
+                  "brand": {
+                    "type": "object",
+                    "description": "primary, accent, text_on_dark (#RRGGBB) and font (sans, serif or mono)."
+                  }
+                },
+                "required": [
+                  "brief",
+                  "length",
+                  "resolution",
+                  "aspectRatios"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "Job id"
+                    },
+                    "status": {
+                      "description": "draft, approved, quoted, queued, rendering, rendered, rerolling, failed or cancelled"
+                    },
+                    "quotedCredits": {
+                      "description": "Credits the render will take, set by approve"
+                    },
+                    "busy": {
+                      "description": "True while rendering: poll GET /media/video/jobs/{id}"
+                    },
+                    "script": {
+                      "description": "The script and timing for each shot."
+                    },
+                    "outputs": {
+                      "description": "Finished files: [{ aspectRatio, seconds }]"
+                    },
+                    "error": {
+                      "description": "Why the job failed, or null"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/video/jobs/{id}": {
+      "get": {
+        "operationId": "dfy_media_get_video_job",
+        "summary": "A video job's status, script, quote and finished files",
+        "description": "A video job's status, script, quote and finished files. Poll it while busy is true.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The video job id from dfy_media_create_video_job"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "Job id"
+                    },
+                    "status": {
+                      "description": "draft, approved, quoted, queued, rendering, rendered, rerolling, failed or cancelled"
+                    },
+                    "quotedCredits": {
+                      "description": "Credits the render will take, set by approve"
+                    },
+                    "busy": {
+                      "description": "True while rendering: poll GET /media/video/jobs/{id}"
+                    },
+                    "script": {
+                      "description": "The script and timing for each shot."
+                    },
+                    "outputs": {
+                      "description": "Finished files: [{ aspectRatio, seconds }]"
+                    },
+                    "error": {
+                      "description": "Why the job failed, or null"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/video/jobs/{id}/rewrite": {
+      "post": {
+        "operationId": "dfy_media_rewrite_video_job",
+        "summary": "A new script for a draft, with an optional note such as shorter hook",
+        "description": "A new script for a draft, with an optional note such as shorter hook. Free. Replaces any on-screen text you set.",
+        "x-dfy-write": true,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The video job id from dfy_media_create_video_job"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "Job id"
+                    },
+                    "status": {
+                      "description": "draft, approved, quoted, queued, rendering, rendered, rerolling, failed or cancelled"
+                    },
+                    "quotedCredits": {
+                      "description": "Credits the render will take, set by approve"
+                    },
+                    "busy": {
+                      "description": "True while rendering: poll GET /media/video/jobs/{id}"
+                    },
+                    "script": {
+                      "description": "The script and timing for each shot."
+                    },
+                    "outputs": {
+                      "description": "Finished files: [{ aspectRatio, seconds }]"
+                    },
+                    "error": {
+                      "description": "Why the job failed, or null"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/video/jobs/{id}/text": {
+      "post": {
+        "operationId": "dfy_media_set_video_text",
+        "summary": "Sets a draft's on-screen words: one super per script entry (null keeps it, empty string clears it) and the end card's lines and small line",
+        "description": "Sets a draft's on-screen words: one super per script entry (null keeps it, empty string clears it) and the end card's lines and small line. The AI disclosure always stays on the end card. Free.",
+        "x-dfy-write": true,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The video job id from dfy_media_create_video_job"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "supers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "One per script entry, up to 80 characters each"
+                  },
+                  "endCard": {
+                    "type": "object",
+                    "description": "{ lines: up to 3 lines of 60 characters, small: up to 80 characters }"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "Job id"
+                    },
+                    "status": {
+                      "description": "draft, approved, quoted, queued, rendering, rendered, rerolling, failed or cancelled"
+                    },
+                    "quotedCredits": {
+                      "description": "Credits the render will take, set by approve"
+                    },
+                    "busy": {
+                      "description": "True while rendering: poll GET /media/video/jobs/{id}"
+                    },
+                    "script": {
+                      "description": "The script and timing for each shot."
+                    },
+                    "outputs": {
+                      "description": "Finished files: [{ aspectRatio, seconds }]"
+                    },
+                    "error": {
+                      "description": "Why the job failed, or null"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/video/jobs/{id}/approve": {
+      "post": {
+        "operationId": "dfy_media_approve_video_job",
+        "summary": "Approves the script and returns the quote in quotedCredits",
+        "description": "Approves the script and returns the quote in quotedCredits. Free: nothing is held until render.",
+        "x-dfy-write": true,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The video job id from dfy_media_create_video_job"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "Job id"
+                    },
+                    "status": {
+                      "description": "draft, approved, quoted, queued, rendering, rendered, rerolling, failed or cancelled"
+                    },
+                    "quotedCredits": {
+                      "description": "Credits the render will take, set by approve"
+                    },
+                    "busy": {
+                      "description": "True while rendering: poll GET /media/video/jobs/{id}"
+                    },
+                    "script": {
+                      "description": "The script and timing for each shot."
+                    },
+                    "outputs": {
+                      "description": "Finished files: [{ aspectRatio, seconds }]"
+                    },
+                    "error": {
+                      "description": "Why the job failed, or null"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/video/jobs/{id}/render": {
+      "post": {
+        "operationId": "dfy_media_render_video_job",
+        "summary": "Holds the quoted credits (within this key's monthly cap) and starts the render",
+        "description": "Holds the quoted credits (within this key's monthly cap) and starts the render. Credits are charged when it finishes and come back if it fails.",
+        "x-dfy-write": true,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The video job id from dfy_media_create_video_job"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "Job id"
+                    },
+                    "status": {
+                      "description": "draft, approved, quoted, queued, rendering, rendered, rerolling, failed or cancelled"
+                    },
+                    "quotedCredits": {
+                      "description": "Credits the render will take, set by approve"
+                    },
+                    "busy": {
+                      "description": "True while rendering: poll GET /media/video/jobs/{id}"
+                    },
+                    "script": {
+                      "description": "The script and timing for each shot."
+                    },
+                    "outputs": {
+                      "description": "Finished files: [{ aspectRatio, seconds }]"
+                    },
+                    "error": {
+                      "description": "Why the job failed, or null"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/video/jobs/{id}/cancel": {
+      "post": {
+        "operationId": "dfy_media_cancel_video_job",
+        "summary": "Cancels a job before its render starts",
+        "description": "Cancels a job before its render starts. Held credits come back.",
+        "x-dfy-write": true,
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The video job id from dfy_media_create_video_job"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "Job id"
+                    },
+                    "status": {
+                      "description": "draft, approved, quoted, queued, rendering, rendered, rerolling, failed or cancelled"
+                    },
+                    "quotedCredits": {
+                      "description": "Credits the render will take, set by approve"
+                    },
+                    "busy": {
+                      "description": "True while rendering: poll GET /media/video/jobs/{id}"
+                    },
+                    "script": {
+                      "description": "The script and timing for each shot."
+                    },
+                    "outputs": {
+                      "description": "Finished files: [{ aspectRatio, seconds }]"
+                    },
+                    "error": {
+                      "description": "Why the job failed, or null"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/video/jobs/{id}/download/{ratio}": {
+      "get": {
+        "operationId": "dfy_media_download_video",
+        "summary": "A 15-minute link to one finished ratio of a rendered job.",
+        "description": "A 15-minute link to one finished ratio of a rendered job.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The video job id from dfy_media_create_video_job"
+            }
+          },
+          {
+            "name": "ratio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "9x16",
+                "1x1",
+                "16x9",
+                "4x5"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "description": "Signed link to the MP4"
+                    },
+                    "expiresInSeconds": {
+                      "description": "900"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/blog/estimate": {
+      "get": {
+        "operationId": "dfy_blog_estimate",
+        "summary": "Get the credit quote for one review draft",
+        "description": "Get the credit quote for one review draft. Requires blog scope. No charge.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "quotedAu": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "quotedAu"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/blog/drafts": {
+      "post": {
+        "operationId": "dfy_blog_draft",
+        "summary": "Return a structured review draft using supplied evidence",
+        "description": "Return a structured review draft using supplied evidence. Requires writable blog scope. Never publishes.",
+        "x-dfy-write": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]{12,80}$",
+                    "description": "Unique per key. Reuse only for identical retries."
+                  },
+                  "quotedAu": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "From GET /blog/estimate"
+                  },
+                  "topic": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "audience": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "voice": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 700
+                    }
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "quotedAu",
+                  "topic",
+                  "audience",
+                  "voice",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobId": {
+                      "type": "integer"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "creditsUsed": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "metaDescription": {
+                      "type": "string"
+                    },
+                    "sections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "heading": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "evidenceIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "published": {
+                      "const": false
+                    },
+                    "reviewRequired": {
+                      "const": true
+                    },
+                    "reviewNotes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "wordCount": {
+                      "type": "integer"
+                    },
+                    "structureScore": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "jobId",
+                    "requestId",
+                    "creditsUsed",
+                    "title",
+                    "metaDescription",
+                    "sections",
+                    "published",
+                    "reviewRequired",
+                    "reviewNotes",
+                    "wordCount",
+                    "structureScore"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/clips/estimate": {
+      "get": {
+        "operationId": "dfy_clips_estimate",
+        "summary": "Estimate a clip batch without starting it",
+        "description": "Estimate a clip batch without starting it. An unset component leaves totalAu null.",
+        "parameters": [
+          {
+            "name": "sourceSeconds",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 36000
+            }
+          },
+          {
+            "name": "clips",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sourceHours": {
+                      "type": "integer"
+                    },
+                    "clips": {
+                      "type": "integer"
+                    },
+                    "totalAu": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "clipPriceSet": {
+                      "type": "boolean"
+                    },
+                    "sourcePriceSet": {
+                      "type": "boolean"
+                    },
+                    "sourceSeconds": {
+                      "type": "integer"
+                    },
+                    "auPerSourceHour": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "auPerClip": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "sourceAu": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "clipsAu": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "sourceHours",
+                    "clips",
+                    "totalAu",
+                    "clipPriceSet",
+                    "sourcePriceSet",
+                    "sourceSeconds",
+                    "auPerSourceHour",
+                    "auPerClip",
+                    "sourceAu",
+                    "clipsAu"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/credits": {
+      "get": {
+        "operationId": "dfy_credits",
+        "summary": "Read the organization's spendable credit balance after holds.",
+        "description": "Read the organization's spendable credit balance after holds.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "availableAu": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "availableAu"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/clips/sources": {
+      "post": {
+        "operationId": "dfy_clips_create_source",
+        "summary": "Reserve an upload link for a video to clip",
+        "description": "Reserve an upload link for a video to clip. Free: nothing is queued, held or charged. Keep uploadUrl secret. Use a tus client within four hours. A lost response can leave a reservation open. Do not retry automatically. Batches can't be started over the API yet.",
+        "x-dfy-write": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "sizeBytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32212254720,
+                    "description": "The file size in bytes"
+                  },
+                  "sourceSeconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 36000,
+                    "description": "The video's length. The upload refuses a longer one, so round up"
+                  }
+                },
+                "required": [
+                  "title",
+                  "sizeBytes",
+                  "sourceSeconds"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title"
+                      ]
+                    },
+                    "uploadUrl": {
+                      "type": "string"
+                    },
+                    "sourceSeconds": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "project",
+                    "uploadUrl",
+                    "sourceSeconds"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "$ref": "#/components/schemas/ErrorCode"
+                    },
+                    "neededAu": {
+                      "type": "integer"
+                    },
+                    "availableAu": {
+                      "type": "integer"
+                    },
+                    "shortfallAu": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "$ref": "#/components/schemas/ErrorCode"
+                    },
+                    "openUploads": {
+                      "type": "integer"
+                    },
+                    "openSeconds": {
+                      "type": "integer"
+                    },
+                    "sourcePriceSet": {
+                      "type": "boolean"
+                    },
+                    "clipPriceSet": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/clips/batches/{id}": {
+      "get": {
+        "operationId": "dfy_clips_get_batch",
+        "summary": "One batch and where it stands: running, completed, failed or cancelled",
+        "description": "One batch and where it stands: running, completed, failed or cancelled. Batches can't be started over the API yet.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "batch": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "running",
+                            "completed",
+                            "failed",
+                            "cancelled"
+                          ]
+                        },
+                        "sourceSeconds": {
+                          "type": "integer"
+                        },
+                        "sourceHours": {
+                          "type": "integer"
+                        },
+                        "clipsRequested": {
+                          "type": "integer"
+                        },
+                        "auPerSourceHour": {
+                          "type": "integer"
+                        },
+                        "auPerClip": {
+                          "type": "integer"
+                        },
+                        "quotedAu": {
+                          "type": "integer"
+                        },
+                        "clipsRendered": {
+                          "type": "integer"
+                        },
+                        "settledAu": {
+                          "type": "integer"
+                        },
+                        "errorCode": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "finishedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "projectId",
+                        "status",
+                        "sourceSeconds",
+                        "sourceHours",
+                        "clipsRequested",
+                        "auPerSourceHour",
+                        "auPerClip",
+                        "quotedAu",
+                        "clipsRendered",
+                        "settledAu",
+                        "errorCode",
+                        "createdAt",
+                        "finishedAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "batch"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/clips/batches/{id}/clips": {
+      "get": {
+        "operationId": "dfy_clips_list_batch_clips",
+        "summary": "The clips a batch cut: whether each is ready, and where a ready one sits in the source video",
+        "description": "The clips a batch cut: whether each is ready, and where a ready one sits in the source video. Batches can't be started over the API yet.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "batchId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "running",
+                        "completed",
+                        "failed",
+                        "cancelled"
+                      ]
+                    },
+                    "clips": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "processing",
+                              "ready",
+                              "flagged",
+                              "discarded"
+                            ]
+                          },
+                          "startSeconds": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "endSeconds": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "headline": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "rationale": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "decision": {
+                            "type": "string"
+                          },
+                          "flag": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "did_not_pass",
+                              null
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "status",
+                          "startSeconds",
+                          "endSeconds",
+                          "headline",
+                          "rationale",
+                          "decision",
+                          "flag"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "batchId",
+                    "status",
+                    "clips"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A dfy_ API key from DFY AI under Settings, API Keys."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          }
+        },
+        "required": [
+          "error",
+          "code"
+        ]
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "MISSING_AUTH",
+          "INVALID_KEY",
+          "READ_ONLY_KEY",
+          "KEY_SCOPE",
+          "RATE_LIMITED",
+          "IP_RATE_LIMITED",
+          "INVALID_BODY",
+          "INVALID_QUERY",
+          "NOT_FOUND",
+          "WORKFLOWS_UNAVAILABLE",
+          "INTERNAL_ERROR",
+          "MEDIA_SPEND_CAP",
+          "INSUFFICIENT_CREDITS",
+          "PRICE_CHANGED",
+          "MEDIA_UNAVAILABLE",
+          "PROVIDER_FAILED",
+          "VIDEO_TOO_LONG",
+          "VOICEOVER_TOO_LONG",
+          "UNSUPPORTED_MEDIA",
+          "UPLOAD_TOO_LARGE",
+          "INVALID_BRIEF",
+          "SENSITIVE_BRIEF",
+          "WRONG_STATUS",
+          "CONFLICT",
+          "SCRIPT_FAILED",
+          "UNAVAILABLE",
+          "VENDOR_OUT_OF_CREDITS",
+          "PRICE_NOT_SET",
+          "BILLING_UNCONFIRMED",
+          "INVALID_INPUT",
+          "DRAFT_FAILED",
+          "INSUFFICIENT_AU",
+          "IN_PROGRESS",
+          "REQUEST_CONFLICT",
+          "UPLOAD_LIMIT",
+          "PROVIDER_ERROR",
+          "NOT_CONFIGURED"
+        ]
+      },
+      "WebhookEvent": {
+        "type": "string",
+        "enum": [
+          "blog.draft.completed",
+          "workflow.run.completed",
+          "crm.contact.created",
+          "au.balance.low"
+        ]
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "MISSING_AUTH or INVALID_KEY",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "READ_ONLY_KEY or KEY_SCOPE",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "RATE_LIMITED or IP_RATE_LIMITED",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}
