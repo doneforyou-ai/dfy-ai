@@ -18,6 +18,6 @@ Requires write permission. Confirm intent and any spending before you proceed.
 
 Send only the video to the upload link, without DFY AI credentials. A second request reserves another upload.
 
-See the [clips examples](../examples/clips.md). Batch creation is unavailable.
+Run `node clips.mjs` for the four reads. See the [clips examples and optional reservation](../examples/clips.md). Batch creation is unavailable.
 
 See [authentication](../auth.md), [the schema](../openapi.json) and [error recovery](../errors.md).

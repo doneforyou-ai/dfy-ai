@@ -12,6 +12,6 @@ The clips a batch cut: whether each is ready, and where a ready one sits in the 
 
 - HTTP 200 `batchId`, `status`, `clips`
 
-See the [clips examples](../examples/clips.md). Batch creation is unavailable.
+Run `node clips.mjs` for the four reads. See the [clips examples and optional reservation](../examples/clips.md). Batch creation is unavailable.
 
 See [authentication](../auth.md), [the schema](../openapi.json) and [error recovery](../errors.md).

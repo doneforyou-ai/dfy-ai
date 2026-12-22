@@ -2,7 +2,7 @@
 
 ![DFY AI: build cool stuff with one AI API. Videos, voiceovers, music, clips and blog posts.](assets/hero.svg)
 
-**DFY AI is an AI API for creators and builders.** Send it an idea and get back an AI video, a voiceover, a music track, short clips from a long video, or a blog post draft. One key, one simple client library, and a free price check before anything costs you a thing.
+**DFY AI is an AI API for creators and builders.** Send it an idea and get back an AI video, a voiceover, a music track or a blog post draft. Use dedicated keys for each integration. Check availability and request a free estimate before spending credits.
 
 This repo has everything you need to start: the full API reference, a ready-to-copy JavaScript client (SDK), a working example you can run, and files that teach AI coding assistants how to use it.
 
@@ -21,7 +21,7 @@ Here are a few ideas to get you going.
 | Idea | What DFY AI does for it |
 |---|---|
 | **A faceless video channel** | Turns a short brief into a video script and shot list, lets you rewrite it, then renders it in the shapes you need (tall for Shorts and Reels, wide for YouTube). |
-| **Shorts from long videos** | Takes a long video, like a stream, a podcast or a class recording, and finds the short clips worth sharing. |
+| **Shorts from long videos** | Estimate a cut, reserve a source or inspect an existing batch. Starting a batch is unavailable. |
 | **A voiceover bot** | Reads any text out loud in a stock voice and hands you back an MP3. Great for Discord bots, game characters and explainer videos. |
 | **Background music on demand** | Makes an instrumental track (no vocals) in the mood you pick, ending cleanly at the exact length you ask for. |
 | **Captions and a new voice for your clip** | Gives a video you made (up to 60 seconds) a fresh voiceover with captions timed to the words, plus optional music. |
@@ -117,7 +117,7 @@ Paid calls use credits. The client library never retries a paid call on its own,
 You need Node.js 20 or newer and a test key. The client library has no dependencies, so there's nothing to install.
 
 1. **Copy the client.** Copy the `sdk/` folder from this repo into your project.
-2. **Save your settings as secrets.** Put your key in an environment variable called `DFY_KEY` and the address you were given in `DFY_ORIGIN`. Never paste your key into your code.
+2. **Save your settings as secrets.** Put a dedicated `media` key in an environment variable called `DFY_KEY` and the address you were given in `DFY_ORIGIN`. Never paste your key into your code.
 3. **Make your first call.** Save this as `first-call.mjs`. It's free: it asks what a voiceover would cost and makes nothing.
 
 ```js
@@ -144,7 +144,7 @@ DFY AI is made to be used by AI coding assistants as well as people. If you buil
 
 - **[SKILL.md](SKILL.md)** is a ready-made agent skill. It teaches your assistant the safe way to call DFY AI.
 - **[llms.txt](llms.txt)** and **[llms-full.txt](llms-full.txt)** give an AI the whole reference in one place.
-- **[MCP connection](examples/mcp.md)** lets an MCP client use the blog tools directly.
+- **[MCP connection](examples/mcp.md)** covers hosted blog tools and the private test adapter for blog and clips.
 - **[Set up a client with an AI assistant](setup-with-ai.md)** walks you through it step by step.
 
 ## Keep your key safe
@@ -168,7 +168,7 @@ Your key is like a password that can spend credits. Treat it that way.
 
 If a request is interrupted, keep the same key, ID and input. Set `DFY_REQUEST_ID` to the saved ID for a retry only when the quote and brief are unchanged. Never retry an uncertain settlement under a different ID. See [recovery instructions](errors.md).
 
-More examples: [cutting clips from a long video](examples/clips.md).
+Run `node clips.mjs` with a separate `DFY_CLIPS_KEY` for [four reads and an optional reservation](examples/clips.md).
 
 ## Get a key
 
@@ -177,7 +177,7 @@ DFY AI is in early access. Test keys go to builders in the early-access group. T
 ## FAQ
 
 **What is DFY AI?**
-DFY AI is an API from Done For You that makes content for you: AI videos, voiceovers, instrumental music, short clips from long videos, and blog post drafts. You call it from your own code or from an AI coding assistant.
+DFY AI is an API from Done For You that makes content for you: AI videos, voiceovers, instrumental music and blog post drafts. You can also estimate video clips and inspect existing batches. You call it from your own code or from an AI coding assistant.
 
 **Do I need to be an expert coder?**
 No. If you can run a JavaScript file with Node.js, you can use the client library. If you use an AI coding assistant, give it [SKILL.md](SKILL.md) and it can help with most of the setup.
@@ -195,7 +195,7 @@ Paid calls use credits. Every paid feature has a free estimate call, so you alwa
 No. DFY AI hands you the finished piece, and you decide where it goes. The blog example never publishes anything.
 
 **Does it work with MCP?**
-Yes, for blog tools today. See the [MCP connection guide](examples/mcp.md). Media and clips use the regular API.
+Hosted MCP supports blog tools. The [private test adapter](examples/mcp.md) adds clips through REST. Use the regular API for media.
 
 **Is DFY AI open source?**
 The docs, examples and client library in this repo are open source under the MIT License. The hosted service that does the work is not.

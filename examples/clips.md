@@ -1,6 +1,6 @@
 # Estimate clips without uploading a file
 
-Save these blocks in one module at the repository root. Use a dedicated server-side clips key and a trusted test origin. Never forward your key to an upload or download link.
+Run `node clips.mjs` at the export root with Node 20 or later, or save the blocks below together as `clips.mjs`. Set `DFY_TEST_ORIGIN` and `DFY_CLIPS_KEY` through your secret manager. The default command runs four reads. Use a dedicated server-side clips key and a trusted test origin. Never forward your key to an upload or download link.
 
 ```js
 import { DfyAi, DfyAiError } from './sdk/index.mjs'
@@ -44,3 +44,42 @@ for (const read of [() => dfy.clipsGetBatch({ id }), () => dfy.clipsListBatchCli
   }
 }
 ```
+
+## Reserve the synthetic source only with approval
+
+This last step is optional. It checks the minimum one-clip quote separately from the two-clip plan above and uses one upload slot. No file is sent. To try it with an approved writable `clips` key, run `node clips.mjs --reserve` in a private terminal. The earlier batch checks are independent of this reservation. The result is a project, never a batch.
+
+```js
+async function reserve(confirm) {
+  const { totalAu, sourceSeconds, clips, sourcePriceSet, clipPriceSet } =
+    await dfy.clipsEstimate({ sourceSeconds: 180, clips: 1 })
+  if (sourceSeconds !== 180 || clips !== 1 || !sourcePriceSet || !clipPriceSet ||
+      !Number.isSafeInteger(totalAu) || totalAu <= 0) return 'No reservation requested.'
+  const balance = await dfy.credits()
+  if (!Number.isSafeInteger(balance.availableAu) || balance.availableAu < totalAu ||
+      await confirm() !== 'RESERVE') return 'No reservation requested.'
+  try {
+    const result = await dfy.clipsCreateSource({
+      title: 'Synthetic workshop', sizeBytes: 1048576, sourceSeconds,
+    })
+    if (!result.project?.id || result.sourceSeconds !== sourceSeconds ||
+        new URL(result.uploadUrl).protocol !== 'https:') throw Error()
+    return 'Upload reserved. No file sent.'
+  } catch (error) {
+    const code = error instanceof DfyAiError ? error.code : 'INVALID_RESPONSE'
+    throw Error(code + '. Check errors.md and reconcile the slot before any retry.')
+  }
+}
+
+if (process.argv[2] === '--reserve') {
+  console.log(await reserve(async () => {
+    if (!process.stdin.isTTY || !process.stdout.isTTY) return ''
+    const { createInterface } = await import('node:readline/promises')
+    const input = createInterface({ input: process.stdin, output: process.stdout })
+    try { return await input.question('Type RESERVE for one test upload slot or press Enter to cancel. ') }
+    finally { input.close() }
+  }))
+}
+```
+
+Keep the temporary upload URL private. This example discards it. An unused slot expires after a day. On an interrupted request or an unexpected response check for an existing slot with the account owner. Never reserve a replacement automatically.
