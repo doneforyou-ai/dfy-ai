@@ -2,9 +2,17 @@
 
 A small, dependency-free client for the DFY AI API, generated from [the schema](../openapi.json). Every operation in the [reference](../credits.md) is one method.
 
+## Install
+
+```bash
+npm install dfy-ai
+```
+
+Then import it with `import { DfyAi, DfyAiError } from 'dfy-ai'`. It has no dependencies. You can also copy this folder into your project and import `./sdk/index.mjs`, as the sample below does.
+
 ## Use it
 
-Save this module in the repository root and run it on a server with Node 20 or newer. Use the exact trusted HTTPS origin issued with your key. Never accept an origin or a fetch implementation from a caller. Read the key from your secret manager. Never put it in browser code, source or logs.
+Run it on a server with Node 20 or newer. Use the exact trusted HTTPS origin issued with your key. Never accept an origin or a fetch implementation from a caller. Read the key from your secret manager. Never put it in browser code, source or logs.
 
 ```js
 import { DfyAi, DfyAiError } from './sdk/index.mjs'

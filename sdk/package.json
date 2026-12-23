@@ -1,8 +1,26 @@
 {
   "name": "dfy-ai",
   "version": "0.1.0",
-  "private": true,
-  "description": "Client library for the DFY AI API.",
+  "description": "Client library for the DFY AI API: AI video, voiceover, music, clips and blog drafts.",
+  "keywords": [
+    "dfy-ai",
+    "ai",
+    "ai-api",
+    "sdk",
+    "text-to-speech",
+    "ai-video",
+    "ai-music",
+    "video-clipping",
+    "blog",
+    "openapi"
+  ],
+  "homepage": "https://github.com/doneforyou-ai/dfy-ai",
+  "bugs": "https://github.com/doneforyou-ai/dfy-ai/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doneforyou-ai/dfy-ai",
+    "directory": "sdk"
+  },
   "license": "MIT",
   "type": "module",
   "main": "index.mjs",

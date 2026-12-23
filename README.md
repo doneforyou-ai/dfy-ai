@@ -1,6 +1,6 @@
 # DFY AI
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6ba539)](openapi.json) [![MCP ready](https://img.shields.io/badge/MCP-ready-8b5cf6)](examples/mcp.md) [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933)](sdk/README.md)
+[![npm](https://img.shields.io/npm/v/dfy-ai)](https://www.npmjs.com/package/dfy-ai) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6ba539)](openapi.json) [![MCP ready](https://img.shields.io/badge/MCP-ready-8b5cf6)](examples/mcp.md) [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933)](sdk/README.md)
 
 ![DFY AI: build cool stuff with one AI API. Videos, voiceovers, music, clips and blog posts.](assets/hero.svg)
 
@@ -118,9 +118,9 @@ Paid calls use credits. The client library never retries a paid call on its own,
 
 ## Start in five minutes
 
-You need Node.js 20 or newer and a key (see "Get a key" below). The client library has no dependencies, so there's nothing to install.
+You need Node.js 20 or newer and a key (see "Get a key" below). The client library has no dependencies of its own.
 
-1. **Copy the client.** Copy the `sdk/` folder from this repo into your project.
+1. **Get the client.** Run `npm install dfy-ai`, or copy the `sdk/` folder from this repo into your project. The sample below uses the copied folder; with npm, import from `'dfy-ai'` instead.
 2. **Save your settings as secrets.** Put a dedicated `media` key in an environment variable called `DFY_KEY` and `https://dashboard.doneforyou.com` in `DFY_ORIGIN`. Never paste your key into your code.
 3. **Make your first call.** Save this as `first-call.mjs`. It's free: it asks what a voiceover would cost and makes nothing.
 
