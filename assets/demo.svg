@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="t d">
+  <title id="t">DFY AI in action</title>
+  <desc id="d">A short animation: you run your code with an idea, DFY AI gives a free estimate, you say yes, it makes the script, voice and music, you review, and the finished intro video is ready.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#2a0f45"/></linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a18"/><stop offset="0.5" stop-color="#ff3d77"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+  </defs>
+  <rect width="1280" height="420" rx="24" fill="url(#bg)"/>
+  <rect x="40" y="28" width="1200" height="364" rx="18" fill="#0d0b1a" stroke="#3a3358" stroke-width="2"/>
+  <circle cx="76" cy="62" r="8" fill="#ff5f57"/><circle cx="102" cy="62" r="8" fill="#febc2e"/><circle cx="128" cy="62" r="8" fill="#28c840"/>
+  <text x="640" y="68" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#7c7a99">your code + DFY AI</text>
+  <g font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="26">
+    <text x="80" y="120" opacity="0">
+      <tspan fill="#7c7a99" xml:space="preserve">$ </tspan>
+      <tspan fill="#ffffff" xml:space="preserve">node make-intro.mjs</tspan>
+      <animate attributeName="opacity" dur="12.0s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.033;0.073;0.930;1"/>
+    </text>
+    <text x="80" y="170" opacity="0">
+      <tspan fill="#7c7a99" xml:space="preserve">idea   </tspan>
+      <tspan fill="#7ee787" xml:space="preserve">'A 30-second intro for my gaming channel'</tspan>
+      <animate attributeName="opacity" dur="12.0s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.117;0.157;0.930;1"/>
+    </text>
+    <text x="80" y="210" opacity="0">
+      <tspan fill="#7c7a99" xml:space="preserve">step 1 </tspan>
+      <tspan fill="#ffffff" xml:space="preserve">free estimate </tspan>
+      <tspan fill="#7c7a99" xml:space="preserve">... </tspan>
+      <tspan fill="#ffb86b" xml:space="preserve">ready, nothing charged</tspan>
+      <animate attributeName="opacity" dur="12.0s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.217;0.257;0.930;1"/>
+    </text>
+    <text x="80" y="250" opacity="0">
+      <tspan fill="#7c7a99" xml:space="preserve">step 2 </tspan>
+      <tspan fill="#ffffff" xml:space="preserve">you said yes </tspan>
+      <tspan fill="#7c7a99" xml:space="preserve">... </tspan>
+      <tspan fill="#ffb86b" xml:space="preserve">making script, voice and music</tspan>
+      <animate attributeName="opacity" dur="12.0s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.333;0.373;0.930;1"/>
+    </text>
+    <text x="80" y="290" opacity="0">
+      <tspan fill="#7c7a99" xml:space="preserve">step 3 </tspan>
+      <tspan fill="#ffffff" xml:space="preserve">review </tspan>
+      <tspan fill="#7c7a99" xml:space="preserve">... </tspan>
+      <tspan fill="#ffb86b" xml:space="preserve">your call before anything is posted</tspan>
+      <animate attributeName="opacity" dur="12.0s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.467;0.507;0.930;1"/>
+    </text>
+    <text x="80" y="350" opacity="0">
+      <tspan fill="#7c7a99" xml:space="preserve">done   </tspan>
+      <tspan fill="#7ee787" xml:space="preserve">intro.mp4 is ready for you</tspan>
+      <animate attributeName="opacity" dur="12.0s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.583;0.623;0.930;1"/>
+    </text>
+  </g>
+  <rect x="80" y="372" width="0" height="6" rx="3" fill="url(#bar)"><animate attributeName="width" dur="12.0s" repeatCount="indefinite" values="0;1120;1120;0" keyTimes="0;0.6;0.93;1"/></rect>
+</svg>

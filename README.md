@@ -1,12 +1,16 @@
 # DFY AI
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6ba539)](openapi.json) [![MCP ready](https://img.shields.io/badge/MCP-ready-8b5cf6)](examples/mcp.md) [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933)](sdk/README.md)
+
 ![DFY AI: build cool stuff with one AI API. Videos, voiceovers, music, clips and blog posts.](assets/hero.svg)
 
 **DFY AI is an AI API for creators and builders.** Send it an idea and get back an AI video, a voiceover, a music track or a blog post draft. Use dedicated keys for each integration. Check availability and request a free estimate before spending credits.
 
 This repo has everything you need to start: the full API reference, a ready-to-copy JavaScript client (SDK), a working example you can run, and files that teach AI coding assistants how to use it.
 
-> **Early access.** DFY AI is open to early-access builders right now. You need a test key to make calls. See "Get a key" below.
+> **Free to start.** [Sign up](https://dashboard.doneforyou.com/signup), make a key, and try it. Every estimate is free, so you always see the price before anything costs a credit. See "Get a key" below.
+
+![A short animation: your code sends an idea, DFY AI gives a free estimate, you say yes, it makes the video, and you review it before anything is posted.](assets/demo.svg)
 
 ## Why DFY AI?
 
@@ -114,10 +118,10 @@ Paid calls use credits. The client library never retries a paid call on its own,
 
 ## Start in five minutes
 
-You need Node.js 20 or newer and a test key. The client library has no dependencies, so there's nothing to install.
+You need Node.js 20 or newer and a key (see "Get a key" below). The client library has no dependencies, so there's nothing to install.
 
 1. **Copy the client.** Copy the `sdk/` folder from this repo into your project.
-2. **Save your settings as secrets.** Put a dedicated `media` key in an environment variable called `DFY_KEY` and the address you were given in `DFY_ORIGIN`. Never paste your key into your code.
+2. **Save your settings as secrets.** Put a dedicated `media` key in an environment variable called `DFY_KEY` and `https://dashboard.doneforyou.com` in `DFY_ORIGIN`. Never paste your key into your code.
 3. **Make your first call.** Save this as `first-call.mjs`. It's free: it asks what a voiceover would cost and makes nothing.
 
 ```js
@@ -172,7 +176,14 @@ Run `node clips.mjs` with a separate `DFY_CLIPS_KEY` for [four reads and an opti
 
 ## Get a key
 
-DFY AI is in early access. Test keys go to builders in the early-access group. To ask for one, reach out through the Done For You website, linked in the **About** box at the top right of this page.
+It takes about two minutes.
+
+1. **Make an account.** [Sign up here](https://dashboard.doneforyou.com/signup). It's free.
+2. **Make a key.** Open your [API keys page](https://dashboard.doneforyou.com/api-keys) and create a key. Pick only what this project needs: `media` for videos, voiceovers and music, `blog` for blog drafts, `clips` for clips. Give each project its own key.
+3. **Set a spending cap.** On the same page, set a monthly credit cap on the key, so a bug in your code can never spend more than you planned.
+4. **Save it as a secret.** Copy the key into the `DFY_KEY` environment variable on your server. You'll only see it once. If it ever leaks, revoke it on the same page and make a new one.
+
+Then go back to "Start in five minutes" and make your first call. Want to talk to a person first? Visit the [Done For You website](https://doneforyou.com).
 
 ## FAQ
 
