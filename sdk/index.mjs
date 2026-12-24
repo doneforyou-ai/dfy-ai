@@ -35,9 +35,9 @@ export class DfyAi {
   #fetch
   #timeout
 
-  constructor({ origin, apiKey, fetch: request = globalThis.fetch, timeoutMs = 90000 } = {}) {
+  constructor({ origin = 'https://dashboard.doneforyou.com', apiKey, fetch: request = globalThis.fetch, timeoutMs = 90000 } = {}) {
     if (typeof origin !== 'string' || typeof apiKey !== 'string' || !/^[A-Za-z0-9._~-]+$/.test(apiKey)) {
-      throw new DfyAiError('Pass origin and apiKey. Read the key from a server secret store.', { code: 'CONFIG' })
+      throw new DfyAiError('Pass apiKey. Read the key from a server secret store.', { code: 'CONFIG' })
     }
     let host
     try { host = new URL(origin) } catch { throw new DfyAiError('Check the origin.', { code: 'CONFIG' }) }

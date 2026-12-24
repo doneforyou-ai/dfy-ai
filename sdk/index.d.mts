@@ -10,8 +10,8 @@ export type ErrorCode = "MISSING_AUTH" | "INVALID_KEY" | "READ_ONLY_KEY" | "KEY_
 export type WebhookEvent = "blog.draft.completed" | "workflow.run.completed" | "crm.contact.created" | "au.balance.low";
 
 export interface DfyAiOptions {
-  /** The exact HTTPS origin your key was issued for, with no path or trailing slash. */
-  origin: string;
+  /** The API origin. Defaults to https://dashboard.doneforyou.com. No path or trailing slash. */
+  origin?: string;
   /** A DFY AI API key. Read it from a server-side secret store. Never ship it to a browser. */
   apiKey: string;
   /** Optional trusted transport. It receives the key and must reject redirects and honor the abort signal. Defaults to the global fetch in Node 20 or newer. */

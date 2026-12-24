@@ -3,12 +3,12 @@
   "info": {
     "title": "DFY AI API",
     "version": "1.0.0",
-    "description": "DFY AI reference for synthetic test data. Consult discovery for availability."
+    "description": "Make AI videos, voiceovers, music, clips and blog drafts from your own code. Sign up, make a key on the API keys page, and send it as a Bearer token from your server. Every paid call has a free estimate first. Nothing is ever published for you."
   },
   "servers": [
     {
-      "url": "/api/external/v1",
-      "description": "Relative to your approved test origin"
+      "url": "https://dashboard.doneforyou.com/api/external/v1",
+      "description": "Production"
     }
   ],
   "security": [
@@ -29,6 +29,18 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "name": "DFY AI",
+                  "version": "1.0.0",
+                  "base_url": "https://dashboard.doneforyou.com/api/external/v1",
+                  "media_tools": [
+                    {
+                      "name": "dfy_media_estimate_voiceover",
+                      "method": "POST",
+                      "endpoint": "/media/voiceover/estimate"
+                    }
+                  ]
                 }
               }
             }
@@ -36,7 +48,24 @@
           "429": {
             "$ref": "#/components/responses/RateLimited"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/tool-spec\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.getToolSpec()\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/tool-spec\",\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/chat": {
@@ -86,6 +115,9 @@
                 "required": [
                   "message"
                 ]
+              },
+              "example": {
+                "message": "How many contacts did I add this week?"
               }
             }
           }
@@ -126,6 +158,16 @@
                       ]
                     }
                   }
+                },
+                "example": {
+                  "response": "You added 12 contacts this week, 9 of them from your website form.",
+                  "intentType": "question",
+                  "requestMode": "answer",
+                  "handoffCards": [],
+                  "dataSourcesQueried": [
+                    "crm"
+                  ],
+                  "platformContext": null
                 }
               }
             }
@@ -145,7 +187,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/chat\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"message\": \"How many contacts did I add this week?\"}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.chat({\n  message: 'How many contacts did I add this week?',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/chat\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"message\": \"How many contacts did I add this week?\"\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/analytics": {
@@ -206,6 +265,24 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "credits": {
+                    "currentBalance": 92,
+                    "monthlyAllocated": 100,
+                    "monthlyUsed": 8
+                  },
+                  "content": {
+                    "publishedArticles": 14,
+                    "publishedSocialPosts": 40
+                  },
+                  "workflows": {
+                    "activeCount": 3,
+                    "runsLast30Days": 61
+                  },
+                  "leads": {
+                    "totalContacts": 238
+                  }
                 }
               }
             }
@@ -222,7 +299,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/analytics\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.getAnalytics()\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/analytics\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/crm/contacts": {
@@ -238,7 +332,8 @@
             "schema": {
               "type": "string",
               "description": "Search term matched against email, first name, last name, or company domain (case-insensitive)"
-            }
+            },
+            "example": "rivera"
           },
           {
             "name": "stage",
@@ -267,7 +362,8 @@
               "minimum": 1,
               "maximum": 100,
               "default": 20
-            }
+            },
+            "example": 10
           },
           {
             "name": "offset",
@@ -347,6 +443,29 @@
                       "type": "integer"
                     }
                   }
+                },
+                "example": {
+                  "contacts": [
+                    {
+                      "id": "ct_51b9",
+                      "firstName": "Jamie",
+                      "lastName": "Rivera",
+                      "email": "jamie@example.invalid",
+                      "phone": "+1 555 0100",
+                      "jobTitle": "Owner",
+                      "companyDomain": "example.invalid",
+                      "lifecycleStage": "lead",
+                      "source": "website",
+                      "lastActivityAt": "2026-12-20T15:04:00Z",
+                      "createdAt": "2026-12-20T15:04:00Z",
+                      "tags": [
+                        "lawn-care"
+                      ]
+                    }
+                  ],
+                  "total": 1,
+                  "limit": 10,
+                  "offset": 0
                 }
               }
             }
@@ -366,7 +485,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/crm/contacts?search=rivera&limit=10\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.listCrmContacts({\n  search: 'rivera',\n  limit: 10,\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/crm/contacts?search=rivera&limit=10\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       },
       "post": {
         "operationId": "dfy_create_contact",
@@ -446,6 +582,16 @@
                 "required": [
                   "email"
                 ]
+              },
+              "example": {
+                "email": "jamie@example.invalid",
+                "firstName": "Jamie",
+                "lastName": "Rivera",
+                "lifecycleStage": "lead",
+                "source": "website",
+                "tags": [
+                  "lawn-care"
+                ]
               }
             }
           }
@@ -565,6 +711,25 @@
                       "type": "boolean"
                     }
                   }
+                },
+                "example": {
+                  "contact": {
+                    "id": "ct_51b9",
+                    "firstName": "Jamie",
+                    "lastName": "Rivera",
+                    "email": "jamie@example.invalid",
+                    "phone": "+1 555 0100",
+                    "jobTitle": "Owner",
+                    "companyDomain": "example.invalid",
+                    "lifecycleStage": "lead",
+                    "source": "website",
+                    "lastActivityAt": "2026-12-20T15:04:00Z",
+                    "createdAt": "2026-12-20T15:04:00Z",
+                    "tags": [
+                      "lawn-care"
+                    ]
+                  },
+                  "created": true
                 }
               }
             }
@@ -584,7 +749,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/crm/contacts\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"email\": \"jamie@example.invalid\", \"firstName\": \"Jamie\", \"lastName\": \"Rivera\", \"lifecycleStage\": \"lead\", \"source\": \"website\", \"tags\": [\"lawn-care\"]}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.createContact({\n  email: 'jamie@example.invalid',\n  firstName: 'Jamie',\n  lastName: 'Rivera',\n  lifecycleStage: 'lead',\n  source: 'website',\n  tags: ['lawn-care'],\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/crm/contacts\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"email\": \"jamie@example.invalid\",\n        \"firstName\": \"Jamie\",\n        \"lastName\": \"Rivera\",\n        \"lifecycleStage\": \"lead\",\n        \"source\": \"website\",\n        \"tags\": [\n            \"lawn-care\"\n        ]\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/automations": {
@@ -605,7 +787,8 @@
               ],
               "description": "Set to 'true' to include inactive automation configs (default: 'false', active only)",
               "default": "false"
-            }
+            },
+            "example": "false"
           }
         ],
         "responses": {
@@ -643,6 +826,18 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "automations": [
+                    {
+                      "id": "au_12",
+                      "type": "email",
+                      "name": "New lead welcome",
+                      "status": "active",
+                      "lastRunAt": "2026-12-23T09:00:00Z",
+                      "updatedAt": "2026-12-01T12:00:00Z"
+                    }
+                  ]
                 }
               }
             }
@@ -662,7 +857,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/automations?includeInactive=false\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.listAutomations({\n  includeInactive: 'false',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/automations?includeInactive=false\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/content": {
@@ -684,7 +896,8 @@
               ],
               "description": "Filter by content type: 'article' for SEO/blog articles, 'social' for social media posts, 'all' for both (default)",
               "default": "all"
-            }
+            },
+            "example": "article"
           },
           {
             "name": "limit",
@@ -696,7 +909,8 @@
               "minimum": 1,
               "maximum": 50,
               "default": 20
-            }
+            },
+            "example": 5
           }
         ],
         "responses": {
@@ -746,6 +960,22 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "content": [
+                    {
+                      "id": "ar_903",
+                      "type": "article",
+                      "title": "How often should you mow in summer?",
+                      "keyword": "summer mowing",
+                      "summary": "A simple weekly schedule for cool and warm season grass.",
+                      "sourceWorkflow": "blog",
+                      "url": "https://example.invalid/blog/summer-mowing",
+                      "imageUrl": "https://example.invalid/images/summer-mowing.jpg",
+                      "publishedAt": "2026-12-18T14:00:00Z",
+                      "createdAt": "2026-12-17T10:00:00Z"
+                    }
+                  ]
                 }
               }
             }
@@ -765,7 +995,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/content?type=article&limit=5\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.getContent({\n  type: 'article',\n  limit: 5,\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/content?type=article&limit=5\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/webhooks": {
@@ -805,6 +1052,12 @@
                 "required": [
                   "url",
                   "events"
+                ]
+              },
+              "example": {
+                "url": "https://example.invalid/hooks/dfy",
+                "events": [
+                  "blog.draft.completed"
                 ]
               }
             }
@@ -859,6 +1112,21 @@
                       "type": "string"
                     }
                   }
+                },
+                "example": {
+                  "webhook": {
+                    "id": "wh_7d31",
+                    "url": "https://example.invalid/hooks/dfy",
+                    "secretPrefix": "whsec_a1b2",
+                    "events": [
+                      "blog.draft.completed"
+                    ],
+                    "auThreshold": null,
+                    "isActive": true,
+                    "createdAt": "2026-12-23T16:00:00Z"
+                  },
+                  "signingSecret": "shown-once-store-it-in-your-secret-manager",
+                  "message": "Save the signing secret now. It is shown once."
                 }
               }
             }
@@ -878,7 +1146,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/webhooks\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://example.invalid/hooks/dfy\", \"events\": [\"blog.draft.completed\"]}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.createWebhook({\n  url: 'https://example.invalid/hooks/dfy',\n  events: ['blog.draft.completed'],\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/webhooks\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"url\": \"https://example.invalid/hooks/dfy\",\n        \"events\": [\n            \"blog.draft.completed\"\n        ]\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       },
       "get": {
         "operationId": "dfy_list_webhooks",
@@ -930,6 +1215,21 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "webhooks": [
+                    {
+                      "id": "wh_7d31",
+                      "url": "https://example.invalid/hooks/dfy",
+                      "secretPrefix": "whsec_a1b2",
+                      "events": [
+                        "blog.draft.completed"
+                      ],
+                      "auThreshold": null,
+                      "isActive": true,
+                      "createdAt": "2026-12-23T16:00:00Z"
+                    }
+                  ]
                 }
               }
             }
@@ -946,7 +1246,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/webhooks\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.listWebhooks()\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/webhooks\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/webhooks/{id}": {
@@ -963,7 +1280,8 @@
             "schema": {
               "type": "string",
               "description": "The webhook ID returned by dfy_create_webhook or dfy_list_webhooks"
-            }
+            },
+            "example": "wh_7d31"
           }
         ],
         "responses": {
@@ -981,6 +1299,10 @@
                       "type": "boolean"
                     }
                   }
+                },
+                "example": {
+                  "id": "wh_7d31",
+                  "revoked": true
                 }
               }
             }
@@ -1000,7 +1322,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X DELETE \"https://dashboard.doneforyou.com/api/external/v1/webhooks/wh_7d31\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.revokeWebhook({\n  id: 'wh_7d31',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.delete(\n    \"https://dashboard.doneforyou.com/api/external/v1/webhooks/wh_7d31\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media": {
@@ -1026,6 +1365,48 @@
                       "description": "{ capCredits, spentCredits, remainingCredits, monthStart }"
                     }
                   }
+                },
+                "example": {
+                  "voices": [
+                    {
+                      "id": "nPczCjzI2devNBz1zQrb",
+                      "name": "Brian",
+                      "description": "Deep, warm, American"
+                    },
+                    {
+                      "id": "21m00Tcm4TlvDq8ikWAM",
+                      "name": "Rachel",
+                      "description": "Calm, clear, American"
+                    }
+                  ],
+                  "musicMoodExamples": [
+                    "Upbeat and bright: light percussion and plucked guitar, friendly and modern."
+                  ],
+                  "fonts": [
+                    "sans",
+                    "serif",
+                    "mono"
+                  ],
+                  "limits": {
+                    "voiceoverMaxCharacters": 5000,
+                    "musicSeconds": [
+                      10,
+                      120
+                    ],
+                    "dubMaxSeconds": 60,
+                    "uploadMaxBytes": 104857600
+                  },
+                  "credits": {
+                    "voiceoverPer1000Characters": 1,
+                    "musicPer30Seconds": 1,
+                    "dubPer30SecondsOfVideo": 1
+                  },
+                  "spendCap": {
+                    "capCredits": 50,
+                    "spentCredits": 0,
+                    "remainingCredits": 50,
+                    "monthStart": "2026-12-01T00:00:00.000Z"
+                  }
                 }
               }
             }
@@ -1042,7 +1423,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/media\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaCatalog()\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/media\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/voiceover/estimate": {
@@ -1068,6 +1466,9 @@
                 "required": [
                   "text"
                 ]
+              },
+              "example": {
+                "text": "Welcome to my channel!"
               }
             }
           }
@@ -1090,6 +1491,17 @@
                       "description": "Array of { action, units, creditsEach }: how the credits add up"
                     }
                   }
+                },
+                "example": {
+                  "characters": 22,
+                  "credits": 1,
+                  "lines": [
+                    {
+                      "action": "media_voiceover_1k_chars",
+                      "units": 1,
+                      "creditsEach": 1
+                    }
+                  ]
                 }
               }
             }
@@ -1109,7 +1521,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/voiceover/estimate\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"text\": \"Welcome to my channel!\"}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaEstimateVoiceover({\n  text: 'Welcome to my channel!',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/voiceover/estimate\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"text\": \"Welcome to my channel!\"\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/voiceover": {
@@ -1137,6 +1566,10 @@
                 "required": [
                   "text"
                 ]
+              },
+              "example": {
+                "text": "Welcome to my channel!",
+                "voice": "nPczCjzI2devNBz1zQrb"
               }
             }
           }
@@ -1168,6 +1601,14 @@
                       "description": "Length of the text read"
                     }
                   }
+                },
+                "example": {
+                  "fileId": "mf_2a9c",
+                  "url": "https://example.invalid/files/mf_2a9c.mp3",
+                  "contentType": "audio/mpeg",
+                  "expiresAt": "2026-12-24T16:00:00Z",
+                  "credits": 1,
+                  "characters": 22
                 }
               }
             }
@@ -1199,7 +1640,24 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/voiceover\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"text\": \"Welcome to my channel!\", \"voice\": \"nPczCjzI2devNBz1zQrb\"}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaVoiceover({\n  text: 'Welcome to my channel!',\n  voice: 'nPczCjzI2devNBz1zQrb',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/voiceover\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"text\": \"Welcome to my channel!\",\n        \"voice\": \"nPczCjzI2devNBz1zQrb\"\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/music/estimate": {
@@ -1225,6 +1683,10 @@
                   "mood",
                   "seconds"
                 ]
+              },
+              "example": {
+                "mood": "Upbeat and bright: light percussion and plucked guitar",
+                "seconds": 30
               }
             }
           }
@@ -1247,6 +1709,17 @@
                       "description": "Array of { action, units, creditsEach }: how the credits add up"
                     }
                   }
+                },
+                "example": {
+                  "seconds": 30,
+                  "credits": 1,
+                  "lines": [
+                    {
+                      "action": "media_music_30s",
+                      "units": 1,
+                      "creditsEach": 1
+                    }
+                  ]
                 }
               }
             }
@@ -1266,7 +1739,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/music/estimate\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"mood\": \"Upbeat and bright: light percussion and plucked guitar\", \"seconds\": 30}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaEstimateMusic({\n  mood: 'Upbeat and bright: light percussion and plucked guitar',\n  seconds: 30,\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/music/estimate\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"mood\": \"Upbeat and bright: light percussion and plucked guitar\",\n        \"seconds\": 30\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/music": {
@@ -1295,6 +1785,10 @@
                   "mood",
                   "seconds"
                 ]
+              },
+              "example": {
+                "mood": "Upbeat and bright: light percussion and plucked guitar",
+                "seconds": 30
               }
             }
           }
@@ -1326,6 +1820,14 @@
                       "description": "Length of the bed"
                     }
                   }
+                },
+                "example": {
+                  "fileId": "mf_7b10",
+                  "url": "https://example.invalid/files/mf_7b10.mp3",
+                  "contentType": "audio/mpeg",
+                  "expiresAt": "2026-12-24T16:00:00Z",
+                  "credits": 1,
+                  "seconds": 30
                 }
               }
             }
@@ -1357,7 +1859,24 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/music\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"mood\": \"Upbeat and bright: light percussion and plucked guitar\", \"seconds\": 30}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaMusic({\n  mood: 'Upbeat and bright: light percussion and plucked guitar',\n  seconds: 30,\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/music\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"mood\": \"Upbeat and bright: light percussion and plucked guitar\",\n        \"seconds\": 30\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/uploads": {
@@ -1401,6 +1920,13 @@
                       "description": "Whether it has a sound track"
                     }
                   }
+                },
+                "example": {
+                  "uploadId": "up_44e0",
+                  "seconds": 24,
+                  "width": 1080,
+                  "height": 1920,
+                  "hasAudio": true
                 }
               }
             }
@@ -1432,7 +1958,24 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/uploads\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: video/mp4\" \\\n  --data-binary @clip.mp4"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\nimport { readFile } from 'node:fs/promises'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaUpload({ file: await readFile('clip.mp4') })\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/uploads\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\", \"Content-Type\": \"video/mp4\"},\n    data=open(\"clip.mp4\", \"rb\"),\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/dub/estimate": {
@@ -1461,6 +2004,10 @@
                   "uploadId",
                   "script"
                 ]
+              },
+              "example": {
+                "uploadId": "up_44e0",
+                "script": "Three tools every new gardener needs."
               }
             }
           }
@@ -1486,6 +2033,18 @@
                       "description": "Array of { action, units, creditsEach }: how the credits add up"
                     }
                   }
+                },
+                "example": {
+                  "seconds": 24,
+                  "characters": 37,
+                  "credits": 1,
+                  "lines": [
+                    {
+                      "action": "media_dub_30s",
+                      "units": 1,
+                      "creditsEach": 1
+                    }
+                  ]
                 }
               }
             }
@@ -1511,7 +2070,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/dub/estimate\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"uploadId\": \"up_44e0\", \"script\": \"Three tools every new gardener needs.\"}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaEstimateDub({\n  uploadId: 'up_44e0',\n  script: 'Three tools every new gardener needs.',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/dub/estimate\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"uploadId\": \"up_44e0\",\n        \"script\": \"Three tools every new gardener needs.\"\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/dub": {
@@ -1571,6 +2147,13 @@
                   "uploadId",
                   "script"
                 ]
+              },
+              "example": {
+                "uploadId": "up_44e0",
+                "script": "Three tools every new gardener needs.",
+                "voice": "nPczCjzI2devNBz1zQrb",
+                "captions": true,
+                "captionPosition": "bottom"
               }
             }
           }
@@ -1602,6 +2185,14 @@
                       "description": "Length of the finished video"
                     }
                   }
+                },
+                "example": {
+                  "fileId": "mf_9e21",
+                  "url": "https://example.invalid/files/mf_9e21.mp4",
+                  "contentType": "video/mp4",
+                  "expiresAt": "2026-12-24T16:00:00Z",
+                  "credits": 1,
+                  "seconds": 24
                 }
               }
             }
@@ -1639,7 +2230,24 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/dub\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"uploadId\": \"up_44e0\", \"script\": \"Three tools every new gardener needs.\", \"voice\": \"nPczCjzI2devNBz1zQrb\", \"captions\": true, \"captionPosition\": \"bottom\"}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaDub({\n  uploadId: 'up_44e0',\n  script: 'Three tools every new gardener needs.',\n  voice: 'nPczCjzI2devNBz1zQrb',\n  captions: true,\n  captionPosition: 'bottom',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/dub\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"uploadId\": \"up_44e0\",\n        \"script\": \"Three tools every new gardener needs.\",\n        \"voice\": \"nPczCjzI2devNBz1zQrb\",\n        \"captions\": True,\n        \"captionPosition\": \"bottom\"\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/files/{fileId}": {
@@ -1654,7 +2262,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "mf_2a9c"
           }
         ],
         "responses": {
@@ -1675,6 +2284,11 @@
                       "description": "When the link stops working"
                     }
                   }
+                },
+                "example": {
+                  "fileId": "mf_2a9c",
+                  "url": "https://example.invalid/files/mf_2a9c.mp3",
+                  "expiresAt": "2026-12-24T16:00:00Z"
                 }
               }
             }
@@ -1694,7 +2308,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/media/files/mf_2a9c\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaFile({\n  fileId: 'mf_2a9c',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/files/mf_2a9c\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/video/estimate": {
@@ -1745,6 +2376,14 @@
                   "resolution",
                   "aspectRatios"
                 ]
+              },
+              "example": {
+                "length": 15,
+                "resolution": "1080p",
+                "aspectRatios": [
+                  "9:16",
+                  "16:9"
+                ]
               }
             }
           }
@@ -1764,6 +2403,10 @@
                       "description": "Array of { action, units, creditsEach }: how the credits add up"
                     }
                   }
+                },
+                "example": {
+                  "credits": 30,
+                  "note": "Drafting and approving a script are free. Each aspect ratio is its own render."
                 }
               }
             }
@@ -1786,7 +2429,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/video/estimate\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"length\": 15, \"resolution\": \"1080p\", \"aspectRatios\": [\"9:16\", \"16:9\"]}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaEstimateVideo({\n  length: 15,\n  resolution: '1080p',\n  aspectRatios: ['9:16', '16:9'],\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/video/estimate\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"length\": 15,\n        \"resolution\": \"1080p\",\n        \"aspectRatios\": [\n            \"9:16\",\n            \"16:9\"\n        ]\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/video/jobs": {
@@ -1865,6 +2525,22 @@
                   "resolution",
                   "aspectRatios"
                 ]
+              },
+              "example": {
+                "brief": {
+                  "name": "Green Street Lawn Care",
+                  "one_liner": "Weekly mowing for busy families",
+                  "promise": "A neat yard without giving up your Saturday",
+                  "cta": "Book your first cut"
+                },
+                "length": 15,
+                "resolution": "1080p",
+                "aspectRatios": [
+                  "9:16"
+                ],
+                "audio": "voice_and_music",
+                "voiceId": "nPczCjzI2devNBz1zQrb",
+                "musicMood": "Upbeat and bright: light percussion and plucked guitar"
               }
             }
           }
@@ -1899,6 +2575,34 @@
                       "description": "Why the job failed, or null"
                     }
                   }
+                },
+                "example": {
+                  "id": "vj_8f2c1a",
+                  "status": "draft",
+                  "quotedCredits": null,
+                  "busy": false,
+                  "script": [
+                    {
+                      "shot": 1,
+                      "seconds": 5,
+                      "voiceover": "Your backyard, ready for summer.",
+                      "onScreen": "Ready for summer"
+                    },
+                    {
+                      "shot": 2,
+                      "seconds": 6,
+                      "voiceover": "We mow, edge and haul it away every week.",
+                      "onScreen": "Weekly mowing"
+                    },
+                    {
+                      "shot": 3,
+                      "seconds": 4,
+                      "voiceover": "Book your first cut today.",
+                      "onScreen": "Book today"
+                    }
+                  ],
+                  "outputs": [],
+                  "error": null
                 }
               }
             }
@@ -1927,7 +2631,24 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"brief\": {\"name\": \"Green Street Lawn Care\", \"one_liner\": \"Weekly mowing for busy families\", \"promise\": \"A neat yard without giving up your Saturday\", \"cta\": \"Book your first cut\"}, \"length\": 15, \"resolution\": \"1080p\", \"aspectRatios\": [\"9:16\"], \"audio\": \"voice_and_music\", \"voiceId\": \"nPczCjzI2devNBz1zQrb\", \"musicMood\": \"Upbeat and bright: light percussion and plucked guitar\"}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaCreateVideoJob({\n  brief: {\n    name: 'Green Street Lawn Care',\n    one_liner: 'Weekly mowing for busy families',\n    promise: 'A neat yard without giving up your Saturday',\n    cta: 'Book your first cut',\n  },\n  length: 15,\n  resolution: '1080p',\n  aspectRatios: ['9:16'],\n  audio: 'voice_and_music',\n  voiceId: 'nPczCjzI2devNBz1zQrb',\n  musicMood: 'Upbeat and bright: light percussion and plucked guitar',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"brief\": {\n            \"name\": \"Green Street Lawn Care\",\n            \"one_liner\": \"Weekly mowing for busy families\",\n            \"promise\": \"A neat yard without giving up your Saturday\",\n            \"cta\": \"Book your first cut\"\n        },\n        \"length\": 15,\n        \"resolution\": \"1080p\",\n        \"aspectRatios\": [\n            \"9:16\"\n        ],\n        \"audio\": \"voice_and_music\",\n        \"voiceId\": \"nPczCjzI2devNBz1zQrb\",\n        \"musicMood\": \"Upbeat and bright: light percussion and plucked guitar\"\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/video/jobs/{id}": {
@@ -1943,7 +2664,8 @@
             "schema": {
               "type": "string",
               "description": "The video job id from dfy_media_create_video_job"
-            }
+            },
+            "example": "vj_8f2c1a"
           }
         ],
         "responses": {
@@ -1976,6 +2698,39 @@
                       "description": "Why the job failed, or null"
                     }
                   }
+                },
+                "example": {
+                  "id": "vj_8f2c1a",
+                  "status": "rendered",
+                  "quotedCredits": 15,
+                  "busy": false,
+                  "script": [
+                    {
+                      "shot": 1,
+                      "seconds": 5,
+                      "voiceover": "Your backyard, ready for summer.",
+                      "onScreen": "Ready for summer"
+                    },
+                    {
+                      "shot": 2,
+                      "seconds": 6,
+                      "voiceover": "We mow, edge and haul it away every week.",
+                      "onScreen": "Weekly mowing"
+                    },
+                    {
+                      "shot": 3,
+                      "seconds": 4,
+                      "voiceover": "Book your first cut today.",
+                      "onScreen": "Book today"
+                    }
+                  ],
+                  "outputs": [
+                    {
+                      "aspectRatio": "9:16",
+                      "seconds": 15
+                    }
+                  ],
+                  "error": null
                 }
               }
             }
@@ -1995,7 +2750,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaGetVideoJob({\n  id: 'vj_8f2c1a',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/video/jobs/{id}/rewrite": {
@@ -2012,7 +2784,8 @@
             "schema": {
               "type": "string",
               "description": "The video job id from dfy_media_create_video_job"
-            }
+            },
+            "example": "vj_8f2c1a"
           }
         ],
         "requestBody": {
@@ -2026,6 +2799,9 @@
                     "type": "string"
                   }
                 }
+              },
+              "example": {
+                "note": "Shorter hook"
               }
             }
           }
@@ -2060,6 +2836,34 @@
                       "description": "Why the job failed, or null"
                     }
                   }
+                },
+                "example": {
+                  "id": "vj_8f2c1a",
+                  "status": "draft",
+                  "quotedCredits": null,
+                  "busy": false,
+                  "script": [
+                    {
+                      "shot": 1,
+                      "seconds": 5,
+                      "voiceover": "Your backyard, ready for summer.",
+                      "onScreen": "Ready for summer"
+                    },
+                    {
+                      "shot": 2,
+                      "seconds": 6,
+                      "voiceover": "We mow, edge and haul it away every week.",
+                      "onScreen": "Weekly mowing"
+                    },
+                    {
+                      "shot": 3,
+                      "seconds": 4,
+                      "voiceover": "Book your first cut today.",
+                      "onScreen": "Book today"
+                    }
+                  ],
+                  "outputs": [],
+                  "error": null
                 }
               }
             }
@@ -2091,7 +2895,24 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a/rewrite\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"note\": \"Shorter hook\"}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaRewriteVideoJob({\n  id: 'vj_8f2c1a',\n  note: 'Shorter hook',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a/rewrite\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"note\": \"Shorter hook\"\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/video/jobs/{id}/text": {
@@ -2108,7 +2929,8 @@
             "schema": {
               "type": "string",
               "description": "The video job id from dfy_media_create_video_job"
-            }
+            },
+            "example": "vj_8f2c1a"
           }
         ],
         "requestBody": {
@@ -2130,6 +2952,19 @@
                     "description": "{ lines: up to 3 lines of 60 characters, small: up to 80 characters }"
                   }
                 }
+              },
+              "example": {
+                "supers": [
+                  "Ready for summer",
+                  "Weekly mowing",
+                  "Book today"
+                ],
+                "endCard": {
+                  "lines": [
+                    "Green Street Lawn Care"
+                  ],
+                  "small": "Serving the north side"
+                }
               }
             }
           }
@@ -2164,6 +2999,34 @@
                       "description": "Why the job failed, or null"
                     }
                   }
+                },
+                "example": {
+                  "id": "vj_8f2c1a",
+                  "status": "draft",
+                  "quotedCredits": null,
+                  "busy": false,
+                  "script": [
+                    {
+                      "shot": 1,
+                      "seconds": 5,
+                      "voiceover": "Your backyard, ready for summer.",
+                      "onScreen": "Ready for summer"
+                    },
+                    {
+                      "shot": 2,
+                      "seconds": 6,
+                      "voiceover": "We mow, edge and haul it away every week.",
+                      "onScreen": "Weekly mowing"
+                    },
+                    {
+                      "shot": 3,
+                      "seconds": 4,
+                      "voiceover": "Book your first cut today.",
+                      "onScreen": "Book today"
+                    }
+                  ],
+                  "outputs": [],
+                  "error": null
                 }
               }
             }
@@ -2189,7 +3052,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a/text\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"supers\": [\"Ready for summer\", \"Weekly mowing\", \"Book today\"], \"endCard\": {\"lines\": [\"Green Street Lawn Care\"], \"small\": \"Serving the north side\"}}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaSetVideoText({\n  id: 'vj_8f2c1a',\n  supers: ['Ready for summer', 'Weekly mowing', 'Book today'],\n  endCard: {\n    lines: ['Green Street Lawn Care'],\n    small: 'Serving the north side',\n  },\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a/text\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"supers\": [\n            \"Ready for summer\",\n            \"Weekly mowing\",\n            \"Book today\"\n        ],\n        \"endCard\": {\n            \"lines\": [\n                \"Green Street Lawn Care\"\n            ],\n            \"small\": \"Serving the north side\"\n        }\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/video/jobs/{id}/approve": {
@@ -2206,7 +3086,8 @@
             "schema": {
               "type": "string",
               "description": "The video job id from dfy_media_create_video_job"
-            }
+            },
+            "example": "vj_8f2c1a"
           }
         ],
         "responses": {
@@ -2239,6 +3120,34 @@
                       "description": "Why the job failed, or null"
                     }
                   }
+                },
+                "example": {
+                  "id": "vj_8f2c1a",
+                  "status": "quoted",
+                  "quotedCredits": 15,
+                  "busy": false,
+                  "script": [
+                    {
+                      "shot": 1,
+                      "seconds": 5,
+                      "voiceover": "Your backyard, ready for summer.",
+                      "onScreen": "Ready for summer"
+                    },
+                    {
+                      "shot": 2,
+                      "seconds": 6,
+                      "voiceover": "We mow, edge and haul it away every week.",
+                      "onScreen": "Weekly mowing"
+                    },
+                    {
+                      "shot": 3,
+                      "seconds": 4,
+                      "voiceover": "Book your first cut today.",
+                      "onScreen": "Book today"
+                    }
+                  ],
+                  "outputs": [],
+                  "error": null
                 }
               }
             }
@@ -2261,7 +3170,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a/approve\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaApproveVideoJob({\n  id: 'vj_8f2c1a',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a/approve\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/video/jobs/{id}/render": {
@@ -2278,7 +3204,8 @@
             "schema": {
               "type": "string",
               "description": "The video job id from dfy_media_create_video_job"
-            }
+            },
+            "example": "vj_8f2c1a"
           }
         ],
         "responses": {
@@ -2311,6 +3238,34 @@
                       "description": "Why the job failed, or null"
                     }
                   }
+                },
+                "example": {
+                  "id": "vj_8f2c1a",
+                  "status": "rendering",
+                  "quotedCredits": 15,
+                  "busy": true,
+                  "script": [
+                    {
+                      "shot": 1,
+                      "seconds": 5,
+                      "voiceover": "Your backyard, ready for summer.",
+                      "onScreen": "Ready for summer"
+                    },
+                    {
+                      "shot": 2,
+                      "seconds": 6,
+                      "voiceover": "We mow, edge and haul it away every week.",
+                      "onScreen": "Weekly mowing"
+                    },
+                    {
+                      "shot": 3,
+                      "seconds": 4,
+                      "voiceover": "Book your first cut today.",
+                      "onScreen": "Book today"
+                    }
+                  ],
+                  "outputs": [],
+                  "error": null
                 }
               }
             }
@@ -2339,7 +3294,24 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a/render\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaRenderVideoJob({\n  id: 'vj_8f2c1a',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a/render\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/video/jobs/{id}/cancel": {
@@ -2356,7 +3328,8 @@
             "schema": {
               "type": "string",
               "description": "The video job id from dfy_media_create_video_job"
-            }
+            },
+            "example": "vj_8f2c1a"
           }
         ],
         "responses": {
@@ -2389,6 +3362,34 @@
                       "description": "Why the job failed, or null"
                     }
                   }
+                },
+                "example": {
+                  "id": "vj_8f2c1a",
+                  "status": "cancelled",
+                  "quotedCredits": null,
+                  "busy": false,
+                  "script": [
+                    {
+                      "shot": 1,
+                      "seconds": 5,
+                      "voiceover": "Your backyard, ready for summer.",
+                      "onScreen": "Ready for summer"
+                    },
+                    {
+                      "shot": 2,
+                      "seconds": 6,
+                      "voiceover": "We mow, edge and haul it away every week.",
+                      "onScreen": "Weekly mowing"
+                    },
+                    {
+                      "shot": 3,
+                      "seconds": 4,
+                      "voiceover": "Book your first cut today.",
+                      "onScreen": "Book today"
+                    }
+                  ],
+                  "outputs": [],
+                  "error": null
                 }
               }
             }
@@ -2411,7 +3412,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a/cancel\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaCancelVideoJob({\n  id: 'vj_8f2c1a',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a/cancel\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/media/video/jobs/{id}/download/{ratio}": {
@@ -2427,7 +3445,8 @@
             "schema": {
               "type": "string",
               "description": "The video job id from dfy_media_create_video_job"
-            }
+            },
+            "example": "vj_8f2c1a"
           },
           {
             "name": "ratio",
@@ -2441,7 +3460,8 @@
                 "16x9",
                 "4x5"
               ]
-            }
+            },
+            "example": "9x16"
           }
         ],
         "responses": {
@@ -2459,6 +3479,10 @@
                       "description": "900"
                     }
                   }
+                },
+                "example": {
+                  "url": "https://example.invalid/files/vj_8f2c1a-9x16.mp4",
+                  "expiresInSeconds": 3600
                 }
               }
             }
@@ -2481,7 +3505,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a/download/9x16\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.mediaDownloadVideo({\n  id: 'vj_8f2c1a',\n  ratio: '9x16',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/media/video/jobs/vj_8f2c1a/download/9x16\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/blog/estimate": {
@@ -2505,6 +3546,9 @@
                   "required": [
                     "quotedAu"
                   ]
+                },
+                "example": {
+                  "quotedAu": 7
                 }
               }
             }
@@ -2521,7 +3565,24 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/blog/estimate\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.blogEstimate()\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/blog/estimate\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/blog/drafts": {
@@ -2582,6 +3643,18 @@
                   "evidence"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "requestId": "workshop-draft-0001",
+                "quotedAu": 7,
+                "topic": "Organizing a workshop",
+                "audience": "Makers",
+                "voice": "Practical and friendly",
+                "evidence": [
+                  "Group tools by use.",
+                  "Label each shelf.",
+                  "Return tools after each project."
+                ]
               }
             }
           }
@@ -2661,6 +3734,37 @@
                     "wordCount",
                     "structureScore"
                   ]
+                },
+                "example": {
+                  "jobId": 42,
+                  "requestId": "workshop-draft-0001",
+                  "creditsUsed": 7,
+                  "title": "Organize Your Workshop in an Afternoon",
+                  "metaDescription": "Three simple habits that keep a home workshop tidy.",
+                  "sections": [
+                    {
+                      "heading": "Group tools by job",
+                      "body": "Keep the tools you use together in one place.",
+                      "evidenceIds": [
+                        1
+                      ]
+                    },
+                    {
+                      "heading": "Label every shelf",
+                      "body": "A label tells everyone where things go back.",
+                      "evidenceIds": [
+                        2,
+                        3
+                      ]
+                    }
+                  ],
+                  "published": false,
+                  "reviewRequired": true,
+                  "reviewNotes": [
+                    "Check each section against your notes."
+                  ],
+                  "wordCount": 640,
+                  "structureScore": 82
                 }
               }
             }
@@ -2689,7 +3793,24 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/blog/drafts\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"requestId\": \"workshop-draft-0001\", \"quotedAu\": 7, \"topic\": \"Organizing a workshop\", \"audience\": \"Makers\", \"voice\": \"Practical and friendly\", \"evidence\": [\"Group tools by use.\", \"Label each shelf.\", \"Return tools after each project.\"]}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst quote = await dfy.blogEstimate()\n// Show quote.quotedAu to the person paying and get a yes first.\nconst result = await dfy.blogDraft({\n  requestId: 'workshop-draft-0001',\n  quotedAu: quote.quotedAu,\n  topic: 'Organizing a workshop',\n  audience: 'Makers',\n  voice: 'Practical and friendly',\n  evidence: [\n    'Group tools by use.',\n    'Label each shelf.',\n    'Return tools after each project.',\n  ],\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/blog/drafts\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"requestId\": \"workshop-draft-0001\",\n        \"quotedAu\": 7,\n        \"topic\": \"Organizing a workshop\",\n        \"audience\": \"Makers\",\n        \"voice\": \"Practical and friendly\",\n        \"evidence\": [\n            \"Group tools by use.\",\n            \"Label each shelf.\",\n            \"Return tools after each project.\"\n        ]\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/clips/estimate": {
@@ -2706,7 +3827,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 36000
-            }
+            },
+            "example": 180
           },
           {
             "name": "clips",
@@ -2716,7 +3838,8 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 200
-            }
+            },
+            "example": 2
           }
         ],
         "responses": {
@@ -2785,6 +3908,18 @@
                     "sourceAu",
                     "clipsAu"
                   ]
+                },
+                "example": {
+                  "sourceHours": 1,
+                  "clips": 2,
+                  "totalAu": 9,
+                  "clipPriceSet": true,
+                  "sourcePriceSet": true,
+                  "sourceSeconds": 180,
+                  "auPerSourceHour": 5,
+                  "auPerClip": 2,
+                  "sourceAu": 5,
+                  "clipsAu": 4
                 }
               }
             }
@@ -2804,7 +3939,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/clips/estimate?sourceSeconds=180&clips=2\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.clipsEstimate({\n  sourceSeconds: 180,\n  clips: 2,\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/clips/estimate?sourceSeconds=180&clips=2\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/credits": {
@@ -2827,6 +3979,9 @@
                   "required": [
                     "availableAu"
                   ]
+                },
+                "example": {
+                  "availableAu": 92
                 }
               }
             }
@@ -2843,7 +3998,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/credits\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.credits()\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/credits\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/clips/sources": {
@@ -2883,6 +4055,11 @@
                   "sourceSeconds"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "title": "Spring workshop recording",
+                "sizeBytes": 734003200,
+                "sourceSeconds": 2700
               }
             }
           }
@@ -2922,6 +4099,14 @@
                     "uploadUrl",
                     "sourceSeconds"
                   ]
+                },
+                "example": {
+                  "project": {
+                    "id": "cp_4e1d",
+                    "title": "Spring workshop recording"
+                  },
+                  "uploadUrl": "https://example.invalid/upload/cp_4e1d",
+                  "sourceSeconds": 2700
                 }
               }
             }
@@ -3012,7 +4197,24 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -X POST \"https://dashboard.doneforyou.com/api/external/v1/clips/sources\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"title\": \"Spring workshop recording\", \"sizeBytes\": 734003200, \"sourceSeconds\": 2700}'"
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.clipsCreateSource({\n  title: 'Spring workshop recording',\n  sizeBytes: 734003200,\n  sourceSeconds: 2700,\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://dashboard.doneforyou.com/api/external/v1/clips/sources\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    json={\n        \"title\": \"Spring workshop recording\",\n        \"sizeBytes\": 734003200,\n        \"sourceSeconds\": 2700\n    },\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/clips/batches/{id}": {
@@ -3027,7 +4229,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "cb_19a0"
           }
         ],
         "responses": {
@@ -3117,6 +4320,24 @@
                   "required": [
                     "batch"
                   ]
+                },
+                "example": {
+                  "batch": {
+                    "id": "cb_19a0",
+                    "projectId": "cp_4e1d",
+                    "status": "completed",
+                    "sourceSeconds": 2700,
+                    "sourceHours": 1,
+                    "clipsRequested": 2,
+                    "auPerSourceHour": 5,
+                    "auPerClip": 2,
+                    "quotedAu": 9,
+                    "clipsRendered": 2,
+                    "settledAu": 9,
+                    "errorCode": null,
+                    "createdAt": "2026-12-22T14:00:00Z",
+                    "finishedAt": "2026-12-22T14:21:00Z"
+                  }
                 }
               }
             }
@@ -3136,7 +4357,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/clips/batches/cb_19a0\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.clipsGetBatch({\n  id: 'cb_19a0',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/clips/batches/cb_19a0\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     },
     "/clips/batches/{id}/clips": {
@@ -3151,7 +4389,8 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "cb_19a0"
           }
         ],
         "responses": {
@@ -3247,6 +4486,22 @@
                     "status",
                     "clips"
                   ]
+                },
+                "example": {
+                  "batchId": "cb_19a0",
+                  "status": "completed",
+                  "clips": [
+                    {
+                      "id": "cl_01",
+                      "status": "ready",
+                      "startSeconds": 312.4,
+                      "endSeconds": 361.0,
+                      "headline": "The one tool to buy first",
+                      "rationale": "A clear, quotable answer with a strong open.",
+                      "decision": "approved",
+                      "flag": null
+                    }
+                  ]
                 }
               }
             }
@@ -3266,7 +4521,24 @@
           "500": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl \"https://dashboard.doneforyou.com/api/external/v1/clips/batches/cb_19a0/clips\" \\\n  -H \"Authorization: Bearer $DFY_API_KEY\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "JavaScript (dfy-ai)",
+            "source": "import { DfyAi } from 'dfy-ai'\n\nconst dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })\n\nconst result = await dfy.clipsListBatchClips({\n  id: 'cb_19a0',\n})\nconsole.log(result)"
+          },
+          {
+            "lang": "Python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://dashboard.doneforyou.com/api/external/v1/clips/batches/cb_19a0/clips\",\n    headers={\"Authorization\": f\"Bearer {os.environ['DFY_API_KEY']}\"},\n    allow_redirects=False,\n    timeout=90,\n)\nresponse.raise_for_status()\nprint(response.json())"
+          }
+        ]
       }
     }
   },

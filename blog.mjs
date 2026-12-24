@@ -1,16 +1,16 @@
-// Run with Node 20 or newer. Use a synthetic organization and a dedicated test key.
+// Run with Node 20 or newer: DFY_API_KEY=... node blog.mjs. Use a key with the blog scope and write access.
 import { pathToFileURL } from 'node:url'
 import { randomUUID } from 'node:crypto'
 import { createInterface } from 'node:readline/promises'
 
 function validateConfig(origin, key, requestId) {
   if (typeof origin !== 'string' || typeof key !== 'string' || !/^[A-Za-z0-9._~-]+$/.test(key)) {
-    throw Error('Set DFY_TEST_ORIGIN and DFY_BLOG_KEY on the server.')
+    throw Error('Set DFY_API_KEY to a key with the blog scope.')
   }
   let host
-  try { host = new URL(origin) } catch { throw Error('Check the test origin.') }
+  try { host = new URL(origin) } catch { throw Error('Check the API origin.') }
   if (host.protocol !== 'https:' || host.origin !== origin || host.port || origin.includes(key)) {
-    throw Error('Use the exact trusted HTTPS test origin without a path, port or credentials.')
+    throw Error('Use the exact trusted HTTPS origin without a path, port or credentials.')
   }
   if (typeof requestId !== 'string' || !/^[a-zA-Z0-9_-]{12,80}$/.test(requestId) ||
       /dfy_/i.test(requestId) || requestId.includes(key)) throw Error('Check DFY_REQUEST_ID.')
@@ -68,16 +68,18 @@ export async function demo({ origin, key, requestId, confirm, request = fetch })
   return { status: 'Ready for human review. Nothing published.', draft }
 }
 
+const ORIGIN = 'https://dashboard.doneforyou.com'
+
 async function main() {
   const requestId = process.env.DFY_REQUEST_ID || randomUUID()
-  validateConfig(process.env.DFY_TEST_ORIGIN, process.env.DFY_BLOG_KEY, requestId)
+  validateConfig(ORIGIN, process.env.DFY_API_KEY, requestId)
   console.log('Retain this request ID for recovery', requestId)
   const result = await demo({
-    origin: process.env.DFY_TEST_ORIGIN, key: process.env.DFY_BLOG_KEY, requestId,
+    origin: ORIGIN, key: process.env.DFY_API_KEY, requestId,
     async confirm(amount) {
       if (!process.stdin.isTTY || !process.stdout.isTTY) return ''
       const input = createInterface({ input: process.stdin, output: process.stdout })
-      try { return await input.question('Retype the quoted ' + amount + ' AU to approve this test draft, or press Enter to stop. ') }
+      try { return await input.question('Retype the quoted ' + amount + ' credits to approve this draft, or press Enter to stop. ') }
       finally { input.close() }
     },
   })

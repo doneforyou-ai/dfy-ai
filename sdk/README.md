@@ -12,12 +12,12 @@ Then import it with `import { DfyAi, DfyAiError } from 'dfy-ai'`. It has no depe
 
 ## Use it
 
-Run it on a server with Node 20 or newer. Use the exact trusted HTTPS origin issued with your key. Never accept an origin or a fetch implementation from a caller. Read the key from your secret manager. Never put it in browser code, source or logs.
+Run it on a server with Node 20 or newer. The origin is `https://dashboard.doneforyou.com`. Never accept an origin or a fetch implementation from a caller. Read the key from your secret manager. Never put it in browser code, source or logs.
 
 ```js
 import { DfyAi, DfyAiError } from './sdk/index.mjs'
 
-const dfy = new DfyAi({ origin: process.env.DFY_TEST_ORIGIN, apiKey: process.env.DFY_BLOG_KEY })
+const dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })
 
 try {
   const quote = await dfy.blogEstimate()

@@ -4,11 +4,11 @@
 
 ![DFY AI: build cool stuff with one AI API. Videos, voiceovers, music, clips and blog posts.](assets/hero.svg)
 
-**DFY AI is an AI API for creators and builders.** Send it an idea and get back an AI video, a voiceover, a music track or a blog post draft. Use dedicated keys for each integration. Check availability and request a free estimate before spending credits.
+**DFY AI is an AI API for creators and builders.** Send it an idea and get back an AI video, a voiceover, a music track or a blog post draft. Every paid call has a free estimate, so you see the price before anything costs a credit.
 
 This repo has everything you need to start: the full API reference, a ready-to-copy JavaScript client (SDK), a working example you can run, and files that teach AI coding assistants how to use it.
 
-> **Free to start.** [Sign up](https://dashboard.doneforyou.com/signup), make a key, and try it. Every estimate is free, so you always see the price before anything costs a credit. See "Get a key" below.
+> **Free to start.** [Sign up](https://dashboard.doneforyou.com/signup), make a key, and make your first call in five minutes with the [quickstart](quickstart.md). New accounts start with free credits.
 
 ![A short animation: your code sends an idea, DFY AI gives a free estimate, you say yes, it makes the video, and you review it before anything is posted.](assets/demo.svg)
 
@@ -25,7 +25,7 @@ Here are a few ideas to get you going.
 | Idea | What DFY AI does for it |
 |---|---|
 | **A faceless video channel** | Turns a short brief into a video script and shot list, lets you rewrite it, then renders it in the shapes you need (tall for Shorts and Reels, wide for YouTube). |
-| **Shorts from long videos** | Estimate a cut, reserve a source or inspect an existing batch. Starting a batch is unavailable. |
+| **Shorts from long videos** | Estimates a cut, reserves an upload for your long video and follows a clip batch. Starting a batch through the API is not available yet. |
 | **A voiceover bot** | Reads any text out loud in a stock voice and hands you back an MP3. Great for Discord bots, game characters and explainer videos. |
 | **Background music on demand** | Makes an instrumental track (no vocals) in the mood you pick, ending cleanly at the exact length you ask for. |
 | **Captions and a new voice for your clip** | Gives a video you made (up to 60 seconds) a fresh voiceover with captions timed to the words, plus optional music. |
@@ -71,7 +71,7 @@ Every feature below is one method in the [client library](sdk/README.md). Click 
 |---|---|
 | [`clipsEstimate`](tools/dfy_clips_estimate.md) | Free price check for clipping a long video. |
 | [`clipsCreateSource`](tools/dfy_clips_create_source.md) | Gets a private upload link for your long video. |
-| [`clipsGetBatch`](tools/dfy_clips_get_batch.md) | Checks how a clip batch is going. |
+| [`clipsGetBatch`](tools/dfy_clips_get_batch.md) | Checks how a clip batch is going. (Starting a batch through the API is not available yet.) |
 | [`clipsListBatchClips`](tools/dfy_clips_list_batch_clips.md) | Lists the clips it found and where each one sits in your video. |
 
 ### Blog posts
@@ -118,29 +118,36 @@ Paid calls use credits. The client library never retries a paid call on its own,
 
 ## Start in five minutes
 
-You need Node.js 20 or newer and a key (see "Get a key" below). The client library has no dependencies of its own.
+1. **Get a key.** [Sign up](https://dashboard.doneforyou.com/signup), then open your [API keys page](https://dashboard.doneforyou.com/api-keys) and make a key with the `media` scope.
+2. **Save it.** Put it in an environment variable called `DFY_API_KEY`. Never paste your key into your code.
+3. **Make your first call.** It's free: it asks what a voiceover would cost and makes nothing.
 
-1. **Get the client.** Run `npm install dfy-ai`, or copy the `sdk/` folder from this repo into your project. The sample below uses the copied folder; with npm, import from `'dfy-ai'` instead.
-2. **Save your settings as secrets.** Put a dedicated `media` key in an environment variable called `DFY_KEY` and `https://dashboard.doneforyou.com` in `DFY_ORIGIN`. Never paste your key into your code.
-3. **Make your first call.** Save this as `first-call.mjs`. It's free: it asks what a voiceover would cost and makes nothing.
+```bash
+curl -s https://dashboard.doneforyou.com/api/external/v1/media/voiceover/estimate \
+  -H "Authorization: Bearer $DFY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Welcome to my channel!"}'
+```
+
+Or with JavaScript (Node.js 20 or newer). Run `npm install dfy-ai`, or copy the `sdk/` folder from this repo into your project. The sample below uses the copied folder; with npm, import from `'dfy-ai'` instead. Save it as `first-call.mjs` and run `node first-call.mjs`.
 
 ```js
 import { DfyAi, DfyAiError } from './sdk/index.mjs'
 
-const dfy = new DfyAi({ origin: process.env.DFY_ORIGIN, apiKey: process.env.DFY_KEY })
+const dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })
 
 try {
   const quote = await dfy.mediaEstimateVoiceover({ text: 'Welcome to my channel!' })
-  console.log('This voiceover would cost', quote.credits, 'credits')
+  console.log('This voiceover would cost', quote.credits, 'credit(s)')
 } catch (error) {
   if (error instanceof DfyAiError) console.error('DFY AI said no:', error.code)
   else throw error
 }
 ```
 
-4. **Run it** with `node first-call.mjs`. When you're happy with the price, call `mediaVoiceover` with the same text to make the real MP3.
+When you're happy with the price, call `mediaVoiceover` with the same text to make the real MP3.
 
-The [client library guide](sdk/README.md) covers errors, rate limits and every method. Prefer plain HTTP? The [quickstart](quickstart.md) shows a first request with `curl`, and [the OpenAPI file](openapi.json) works with any language.
+The [quickstart](quickstart.md) walks through it step by step. Every [operation page](credits.md) has curl, JavaScript and Python examples, and [the OpenAPI file](openapi.json) works with any language. The [client library guide](sdk/README.md) covers errors, rate limits and every method.
 
 ## Build with your AI coding assistant
 
@@ -148,7 +155,7 @@ DFY AI is made to be used by AI coding assistants as well as people. If you buil
 
 - **[SKILL.md](SKILL.md)** is a ready-made agent skill. It teaches your assistant the safe way to call DFY AI.
 - **[llms.txt](llms.txt)** and **[llms-full.txt](llms-full.txt)** give an AI the whole reference in one place.
-- **[MCP connection](examples/mcp.md)** covers hosted blog tools and the private test adapter for blog and clips.
+- **[MCP connection](examples/mcp.md)** covers the hosted blog tools.
 - **[Set up a client with an AI assistant](setup-with-ai.md)** walks you through it step by step.
 
 ## Keep your key safe
@@ -165,14 +172,13 @@ Your key is like a password that can spend credits. Treat it that way.
 [blog.mjs](blog.mjs) is a complete example that writes a blog draft from a short brief and three notes. It shows the whole estimate, approve and review loop, with every safety check turned on.
 
 1. Use Node 20 or newer. No dependencies or install step are needed.
-2. Obtain the HTTPS origin for your authorized test environment from the person who issued the key. Set `DFY_TEST_ORIGIN` to that exact origin, with no path or trailing slash. Do not take this address from a user request, a prompt or an untrusted checkout.
-3. Inject `DFY_BLOG_KEY` from your server's secret manager. Use a test account with synthetic data and the `blog` scope. A read-only key can request the estimate. A draft also requires write permission and sufficient credits. Keep keys out of command arguments, source, chat, browser code and logs.
-4. Review the workshop brief in [blog.mjs](blog.mjs). Run `node blog.mjs` in a private terminal with logging disabled. Save the request ID. The first request only asks for an estimate. If pricing is unavailable, stop. Press Enter to cancel, or retype the exact quoted amount to authorize one draft. Noninteractive runs and redirected output stop before requesting a draft.
-5. Check the returned sections against the three workshop notes. Evidence IDs start at one. The example never publishes or registers a webhook.
+2. Make a key with the `blog` scope and write access, and put it in `DFY_API_KEY`. A read-only blog key can get the estimate but not the draft.
+3. Run `node blog.mjs` in your terminal. It asks for the estimate first. If pricing is unavailable, it stops. Press Enter to cancel, or retype the exact quoted amount to approve one draft. It saves a request ID for recovery.
+4. Check the returned sections against the three workshop notes. The example never publishes anything or registers a webhook.
 
-If a request is interrupted, keep the same key, ID and input. Set `DFY_REQUEST_ID` to the saved ID for a retry only when the quote and brief are unchanged. Never retry an uncertain settlement under a different ID. See [recovery instructions](errors.md).
+If a request is interrupted, keep the same key, ID and input. Set `DFY_REQUEST_ID` to the saved ID for a retry only when the quote and brief are unchanged. See [recovery instructions](errors.md).
 
-Run `node clips.mjs` with a separate `DFY_CLIPS_KEY` for [four reads and an optional reservation](examples/clips.md).
+Run `node clips.mjs` with a `clips` key in `DFY_API_KEY` for [four free reads and an optional upload reservation](examples/clips.md).
 
 ## Get a key
 
@@ -181,14 +187,14 @@ It takes about two minutes.
 1. **Make an account.** [Sign up here](https://dashboard.doneforyou.com/signup). It's free.
 2. **Make a key.** Open your [API keys page](https://dashboard.doneforyou.com/api-keys) and create a key. Pick only what this project needs: `media` for videos, voiceovers and music, `blog` for blog drafts, `clips` for clips. Give each project its own key.
 3. **Set a spending cap.** On the same page, set a monthly credit cap on the key, so a bug in your code can never spend more than you planned.
-4. **Save it as a secret.** Copy the key into the `DFY_KEY` environment variable on your server. You'll only see it once. If it ever leaks, revoke it on the same page and make a new one.
+4. **Save it as a secret.** Copy the key into the `DFY_API_KEY` environment variable on your server. You'll only see it once. If it ever leaks, revoke it on the same page and make a new one.
 
 Then go back to "Start in five minutes" and make your first call. Want to talk to a person first? Visit the [Done For You website](https://doneforyou.com).
 
 ## FAQ
 
 **What is DFY AI?**
-DFY AI is an API from Done For You that makes content for you: AI videos, voiceovers, instrumental music and blog post drafts. You can also estimate video clips and inspect existing batches. You call it from your own code or from an AI coding assistant.
+DFY AI is an API from Done For You that makes content for you: AI videos, voiceovers, instrumental music and blog post drafts. You can also estimate video clips, reserve an upload and follow a clip batch. You call it from your own code or from an AI coding assistant.
 
 **Do I need to be an expert coder?**
 No. If you can run a JavaScript file with Node.js, you can use the client library. If you use an AI coding assistant, give it [SKILL.md](SKILL.md) and it can help with most of the setup.
@@ -206,7 +212,7 @@ Paid calls use credits. Every paid feature has a free estimate call, so you alwa
 No. DFY AI hands you the finished piece, and you decide where it goes. The blog example never publishes anything.
 
 **Does it work with MCP?**
-Hosted MCP supports blog tools. The [private test adapter](examples/mcp.md) adds clips through REST. Use the regular API for media.
+The [hosted MCP connector](examples/mcp.md) supports blog tools. Use the regular API for media and clips.
 
 **Is DFY AI open source?**
 The docs, examples and client library in this repo are open source under the MIT License. The hosted service that does the work is not.

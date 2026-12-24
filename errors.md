@@ -82,8 +82,20 @@ The media routes ([auth.md](auth.md), `media` scope) add these codes.
 
 | Code | Recovery |
 |---|---|
-| `CONFIG`, `TOOL_UNAVAILABLE` | Check the trusted test origin, installed adapter and key binding. Run tools/list. If a write is absent, stop. |
+| `CONFIG`, `TOOL_UNAVAILABLE` | Check the API origin, installed adapter and key binding. Run tools/list. If a write is absent, stop. |
 | `INPUT`, `INVALID_INPUT` | Match the operation schema exactly. Use an ID from the same account as one path segment. |
 | `DRAFT_PREFLIGHT` | The local quote differs. No draft was sent on this attempt. If a previous result is uncertain, preserve the original request ID, key and full input including the original quote. Reconcile with support or submit that identical approved request directly over REST to recover a completed result. Never change IDs to recover. |
 | `APPROVAL_REQUIRED` | Stop and have the authorized operator review this exact action, input and fresh estimate. |
 | `NETWORK`, `REQUEST_FAILED`, `INVALID_RESPONSE`, or an unknown HTTP code | Check service status and the original receipt or upload slot. A response failure can follow a successful write. Reconcile first. |
+
+## Copy
+
+| Code | Recovery |
+|---|---|
+| `INVALID_BRIEF` | A required brief field is missing or a value is out of range. `details.missingFields` lists what to add. Run the free estimate again first. |
+| `PRICE_CHANGED` | The kind's price moved since your estimate. Estimate again and pass the new `credits`. |
+| `MEDIA_SPEND_CAP` | This key's monthly cap (shared by copy and media calls) would be passed. Nothing was held. |
+| `INSUFFICIENT_CREDITS` | Not enough credits after holds. Nothing was held. |
+| `REQUEST_CONFLICT` | This `requestId` already started a job with a different brief. Use a new id. |
+| `WRONG_STATUS` | The job is still writing, or has no version to revise or rate yet. Read the job and wait for `completed`. |
+| `NOT_FOUND` | No job with that id for this account. |

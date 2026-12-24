@@ -1,6 +1,6 @@
 import { DfyAi, DfyAiError } from './sdk/index.mjs'
 
-const dfy = new DfyAi({ origin: process.env.DFY_TEST_ORIGIN, apiKey: process.env.DFY_CLIPS_KEY })
+const dfy = new DfyAi({ origin: 'https://dashboard.doneforyou.com', apiKey: process.env.DFY_API_KEY })
 const estimate = await dfy.clipsEstimate({ sourceSeconds: 180, clips: 2 })
 if (estimate.sourceHours !== 1 || estimate.clips !== 2) throw Error('Unexpected estimate')
 if (estimate.totalAu !== null && (!Number.isSafeInteger(estimate.totalAu) || estimate.totalAu < 0)) {
@@ -15,7 +15,7 @@ if (estimate.totalAu === null) {
   console.log(availableAu >= estimate.totalAu ? 'Estimate covered' : 'Insufficient available credits')
 }
 
-const id = process.env.DFY_TEST_BATCH_ID || 'verification-missing'
+const id = process.env.DFY_BATCH_ID || 'verification-missing'
 for (const read of [() => dfy.clipsGetBatch({ id }), () => dfy.clipsListBatchClips({ id })]) {
   try {
     const result = await read()
@@ -37,7 +37,7 @@ async function reserve(confirm) {
       await confirm() !== 'RESERVE') return 'No reservation requested.'
   try {
     const result = await dfy.clipsCreateSource({
-      title: 'Synthetic workshop', sizeBytes: 1048576, sourceSeconds,
+      title: 'Workshop recording', sizeBytes: 1048576, sourceSeconds,
     })
     if (!result.project?.id || result.sourceSeconds !== sourceSeconds ||
         new URL(result.uploadUrl).protocol !== 'https:') throw Error()
@@ -53,7 +53,7 @@ if (process.argv[2] === '--reserve') {
     if (!process.stdin.isTTY || !process.stdout.isTTY) return ''
     const { createInterface } = await import('node:readline/promises')
     const input = createInterface({ input: process.stdin, output: process.stdout })
-    try { return await input.question('Type RESERVE for one test upload slot or press Enter to cancel. ') }
+    try { return await input.question('Type RESERVE for one upload slot or press Enter to cancel. ') }
     finally { input.close() }
   }))
 }
