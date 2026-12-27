@@ -118,7 +118,7 @@ Paid calls use credits. The client library never retries a paid call on its own,
 
 ## Start in five minutes
 
-1. **Get a key.** [Sign up](https://dashboard.doneforyou.com/signup), then open your [API keys page](https://dashboard.doneforyou.com/api-keys) and make a key with the `media` scope.
+1. **Get a key.** [Sign up](https://dashboard.doneforyou.com/signup), then open your [API keys page](https://dashboard.doneforyou.com/settings/api-keys) and make a key with the `media` scope.
 2. **Save it.** Put it in an environment variable called `DFY_API_KEY`. Never paste your key into your code.
 3. **Make your first call.** It's free: it asks what a voiceover would cost and makes nothing.
 
@@ -185,7 +185,7 @@ Run `node clips.mjs` with a `clips` key in `DFY_API_KEY` for [four free reads an
 It takes about two minutes.
 
 1. **Make an account.** [Sign up here](https://dashboard.doneforyou.com/signup). It's free.
-2. **Make a key.** Open your [API keys page](https://dashboard.doneforyou.com/api-keys) and create a key. Pick only what this project needs: `media` for videos, voiceovers and music, `blog` for blog drafts, `clips` for clips. Give each project its own key.
+2. **Make a key.** Open your [API keys page](https://dashboard.doneforyou.com/settings/api-keys) and create a key. Pick only what this project needs: `media` for videos, voiceovers and music, `blog` for blog drafts, `clips` for clips. Give each project its own key.
 3. **Set a spending cap.** On the same page, set a monthly credit cap on the key, so a bug in your code can never spend more than you planned.
 4. **Save it as a secret.** Copy the key into the `DFY_API_KEY` environment variable on your server. You'll only see it once. If it ever leaks, revoke it on the same page and make a new one.
 

@@ -8,7 +8,7 @@ Make your first DFY AI call in about five minutes. You need a terminal with `cur
 
 ## 2. Get a key
 
-Open your [API keys page](https://dashboard.doneforyou.com/api-keys) and choose **New Key**. Turn on **Media key** and keep the monthly credit cap low (the default is 50). Copy the key. You only see it once.
+Open your [API keys page](https://dashboard.doneforyou.com/settings/api-keys) and choose **New Key**. Turn on **Media key** and keep the monthly credit cap low (the default is 50). Copy the key. You only see it once.
 
 ## 3. Set `DFY_API_KEY`
 

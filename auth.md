@@ -7,7 +7,7 @@ curl https://dashboard.doneforyou.com/api/external/v1/media \
   -H "Authorization: Bearer $DFY_API_KEY"
 ```
 
-Make keys on your [API keys page](https://dashboard.doneforyou.com/api-keys). A key belongs to your account, not to one person. Revoke it on the same page and it stops working at once.
+Make keys on your [API keys page](https://dashboard.doneforyou.com/settings/api-keys). A key belongs to your account, not to one person. Revoke it on the same page and it stops working at once.
 
 ## Keep keys secret
 
