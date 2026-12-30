@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/dfy-ai)](https://www.npmjs.com/package/dfy-ai) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6ba539)](openapi.json) [![MCP ready](https://img.shields.io/badge/MCP-ready-8b5cf6)](examples/mcp.md) [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933)](sdk/README.md)
 
-![DFY AI: build cool stuff with one AI API. Videos, voiceovers, music, clips and blog posts.](assets/hero.svg)
+![DFY AI: build cool stuff with one AI API. Videos, voiceovers, music and blog posts.](assets/hero.svg)
 
 **DFY AI is an AI API for creators and builders.** Send it an idea and get back an AI video, a voiceover, a music track or a blog post draft. Every paid call has a free estimate, so you see the price before anything costs a credit.
 
